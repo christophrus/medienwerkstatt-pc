@@ -233,7 +233,7 @@ ziel:
 - `erwartet.ereignis` → schrittgenaue Begleitung (was wurde gerade getan?)
 - `erwartet.pruefung` / `ziel.pruefung` → Zustand des virtuellen Dateisystems (was ist das Ergebnis?)
 
-**Auslieferung:** Als **Web-App ohne Installation und ohne Admin-Rechte**: ein Ordner mit `index.html`, der per Doppelklick im Browser startet (oder vom USB-Stick). Kein Server nötig. Ein Vollbild- bzw. Kiosk-Modus ist ohne Admin-Rechte nur eingeschränkt möglich (Browser-Vollbild mit F11).
+**Auslieferung:** Als **Web-App ohne Installation und ohne Admin-Rechte**: ein Ordner mit `index.html`, der per Doppelklick im Browser startet (oder vom USB-Stick). Kein Server nötig. **Vollbild:** Browser erlauben es erst nach einem Klick, deshalb schaltet die App beim Anklicken des Profils um (pro Profil in den Einstellungen abschaltbar). „Vollbild verlassen“ ist auf jeder Seite zu sehen, Esc geht auch. Einen Kiosk-Modus ohne sichtbaren Ausgang gibt es bewusst nicht.
 
 **Sprachausgabe (Stimmen von Ilona und Klaus):** Computerstimmen über **ElevenLabs** (kostenloser Tarif). Die App läuft offline und ohne Server, deshalb werden die Stimmen **nicht live** in der App erzeugt, sondern **vorab**:
 - Ein Skript (`tools/`) liest alle Texte der mitgelieferten Lektionen, erzeugt pro Text eine MP3-Datei mit der Stimme der sprechenden Figur und legt sie in die App. Jeder Text braucht nur eine Stimme, weil die Rollen fest sind (Ilona erklärt, Klaus lernt mit). Ilona und Klaus bekommen je eine feste, passende Stimme.

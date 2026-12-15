@@ -3,6 +3,7 @@ import './profile.css';
 import {
   ImportErgebnis, Profil, SYMBOLE, aendereProfil, importiereProfil, legeProfilAn, loescheProfil, profilAlsDatei, useProfile,
 } from './profileStore';
+import { VollbildKnopf, setzeVollbild } from './Vollbild';
 
 // ---------- Profil mitnehmen (Export und Import) ----------
 
@@ -52,6 +53,7 @@ export function ProfilWahl({ onWahl, onNeu }: { onWahl: (p: Profil) => void; onN
   const [meldung, setMeldung] = useState('');
   return (
     <div className="pw-scroll">
+      <VollbildKnopf className="pw-btn pw-sec pw-small pw-ecke" />
       <div className="pw-page">
         <h1 className="pw-h1">Willkommen in der PC-Werkstatt</h1>
         <p className="pw-lead">
@@ -95,12 +97,13 @@ export function ProfilAssistent({ onFertig, onAbbruch }: { onFertig: (p: Profil)
   const weiter = () => {
     if (!kannWeiter) return;
     if (schritt < 1) setSchritt(schritt + 1);
-    else onFertig(legeProfilAn({ name: sauber, symbol, sprache: true, doppelklickMs: 600 }));
+    else onFertig(legeProfilAn({ name: sauber, symbol, sprache: true, vollbild: true, doppelklickMs: 600 }));
   };
   const zurueck = () => (schritt === 0 ? onAbbruch() : setSchritt(schritt - 1));
 
   return (
     <div className="pw-scroll">
+      <VollbildKnopf className="pw-btn pw-sec pw-small pw-ecke" />
       <div className="pw-center">
         <div className="pw-steps" aria-label={`Schritt ${schritt + 1} von 2`}>
           {[0, 1].map((i) => <span key={i} className={`pw-step-dot${i <= schritt ? ' pw-on' : ''}`} />)}
@@ -171,6 +174,12 @@ export function Einstellungen({ profil, onClose, onGeloescht }: { profil: Profil
             onWahl={(v) => set({ doppelklickMs: v })}
           />
           <p className="pw-hint">{'Bei „Sehr langsam“ darfst du dir beim zweiten Klick viel Zeit lassen.'}</p>
+        </div>
+
+        <div className="pw-set-row">
+          <h3>Vollbild</h3>
+          <Seg<boolean> wert={profil.vollbild} optionen={[[true, 'An'], [false, 'Aus']]} onWahl={(v) => { set({ vollbild: v }); setzeVollbild(v); }} />
+          <p className="pw-hint">{'Bei „An“ füllt die PC-Werkstatt den ganzen Bildschirm, sobald du dein Profil anklickst.'}</p>
         </div>
 
         <div className="pw-set-row">

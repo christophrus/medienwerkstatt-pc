@@ -4,6 +4,7 @@ import { QUESTS, fuelle } from '../core/quests';
 import { lektion } from '../core/lessons';
 import { Profil } from '../profile/profileStore';
 import { Einstellungen } from '../profile/ProfileScreens';
+import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher, FIGUR_NAME } from './Figur';
 import { Wand } from './Wand';
 import { Stempel } from './Stempel';
@@ -56,9 +57,10 @@ export default function Uebersicht({ profil, onLektion, onFrei, onWand, onWechse
       <div className="pw-page pw-wide">
         <div className="pw-top">
           <div className="pw-who"><span className="pw-sym">{profil.symbol}</span><strong>{profil.name}</strong></div>
-          <div className="pw-seg" style={{ display: 'flex', gap: 10 }}>
+          <div className="pw-seg" style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
             <button className="pw-btn pw-sec pw-small" onClick={onWand}>🖼️ {'Meine Ausstellungswand'}</button>
             <button className="pw-btn pw-sec pw-small" onClick={() => setEinst(true)}>⚙ Einstellungen</button>
+            <VollbildKnopf className="pw-btn pw-sec pw-small" auchAn />
             <button className="pw-btn pw-sec pw-small" onClick={onWechseln}>Profil wechseln</button>
           </div>
         </div>

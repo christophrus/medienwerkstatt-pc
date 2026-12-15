@@ -72,6 +72,9 @@
 .pw-mitnehmen { margin-top: 32px; }
 .pw-mitnehmen .pw-hint { margin-top: 8px; }
 
+/* „Vollbild verlassen“ auf Seiten ohne eigene Knopfleiste */
+.pw-ecke { position: fixed; top: 12px; right: 24px; z-index: 5; }
+
 /* Einstellungen */
 .pw-modal-bg { position: fixed; inset: 0; background: rgba(60, 50, 35, .35); display: flex; align-items: center; justify-content: center; z-index: 100; padding: 16px; }
 .pw-modal { background: var(--pw-card); border-radius: 22px; padding: 28px; width: 100%; max-width: 620px; max-height: 94vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,.2); }

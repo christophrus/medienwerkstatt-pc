@@ -3,6 +3,7 @@ import './tutor.css';
 import Desktop from '../desktop/Desktop';
 import { loadDefaultFs, setSettings } from '../core/store';
 import { Profil } from '../profile/profileStore';
+import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher } from './Figur';
 
 export default function FreiUeben({ profil, onUebersicht }: { profil: Profil; onUebersicht: () => void }) {
@@ -21,6 +22,7 @@ export default function FreiUeben({ profil, onUebersicht }: { profil: Profil; on
         <div className="pw-spacer" />
         <div className="pw-actions">
           <button className="pw-btn pw-sec" onClick={onUebersicht}>Zur Übersicht</button>
+          <VollbildKnopf className="pw-btn pw-sec pw-klein" />
         </div>
       </aside>
     </div>

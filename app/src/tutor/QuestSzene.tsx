@@ -2,6 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Quest } from '../core/types';
 import { fuelle } from '../core/quests';
 import { Profil } from '../profile/profileStore';
+import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher, FIGUR_NAME } from './Figur';
 import { Figur, sprich, sprichUndWarte, stoppeVorlesen } from './speech';
 import { Wand } from './Wand';
@@ -63,6 +64,7 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
 
   return (
     <div className="pw-szene" role="region" aria-label={art === 'anfang' ? 'Anfang der Station' : 'Ende der Station'}>
+      <VollbildKnopf className="pw-btn pw-sec pw-small pw-ecke" />
       <div className="pw-szene-kopf">
         {`Station ${quest.nummer}`}: {quest.titel}
       </div>

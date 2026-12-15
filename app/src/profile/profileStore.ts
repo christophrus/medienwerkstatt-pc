@@ -7,6 +7,8 @@ export interface Profil {
   name: string;
   symbol: string;
   sprache: boolean;
+  /** Beim Anklicken des Profils auf Vollbild schalten */
+  vollbild: boolean;
   doppelklickMs: 600 | 900 | 1300;
   erledigt: string[];
   /** Zuletzt gestartete Lektion (für „Letztes Mal …“) */
@@ -31,6 +33,7 @@ function pruefeProfil(p: any): Profil | null {
     name: p.name,
     symbol: typeof p.symbol === 'string' ? p.symbol : SYMBOLE[0],
     sprache: p.sprache !== false,
+    vollbild: p.vollbild !== false,
     doppelklickMs: p.doppelklickMs === 900 || p.doppelklickMs === 1300 ? p.doppelklickMs : 600,
     erledigt,
     letzteLektion: typeof p.letzteLektion === 'string' ? p.letzteLektion : undefined,

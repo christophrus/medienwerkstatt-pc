@@ -4,7 +4,8 @@ import './tutor/tutor.css';
 import { lektion as findeLektion } from './core/lessons';
 import { questFuer } from './core/quests';
 import { ProfilAssistent, ProfilWahl } from './profile/ProfileScreens';
-import { beginneQuest, useProfile } from './profile/profileStore';
+import { Profil, beginneQuest, useProfile } from './profile/profileStore';
+import { setzeVollbild } from './profile/Vollbild';
 import Uebersicht from './tutor/Uebersicht';
 import LessonView from './tutor/LessonView';
 import FreiUeben from './tutor/FreiUeben';
@@ -28,6 +29,7 @@ export default function App() {
 
   const profil = profile.find((p) => p.id === profilId) ?? null;
   const zumStart = () => { setProfilId(null); setAnsicht({ k: 'start' }); };
+  const oeffne = (p: Profil) => { setzeVollbild(p.vollbild); setProfilId(p.id); setAnsicht({ k: 'uebersicht' }); };
   const zurUebersicht = () => setAnsicht({ k: 'uebersicht' });
 
   /** Aufgabe starten; ist die Quest noch nicht begonnen, kommt zuerst die Anfangsszene. */
@@ -48,13 +50,13 @@ export default function App() {
     inhalt = (
       <ProfilAssistent
         onAbbruch={zumStart}
-        onFertig={(p) => { setProfilId(p.id); setAnsicht({ k: 'uebersicht' }); }}
+        onFertig={oeffne}
       />
     );
   } else if (!profil || ansicht.k === 'start') {
     inhalt = (
       <ProfilWahl
-        onWahl={(p) => { setProfilId(p.id); setAnsicht({ k: 'uebersicht' }); }}
+        onWahl={oeffne}
         onNeu={() => setAnsicht({ k: 'neu' })}
       />
     );

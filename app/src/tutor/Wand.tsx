@@ -3,6 +3,7 @@ import { QUESTS } from '../core/quests';
 import { LEKTIONEN } from '../core/lessons';
 import { Profil } from '../profile/profileStore';
 import { questFertig } from './weg';
+import { VollbildKnopf } from '../profile/Vollbild';
 import { Stempel } from './Stempel';
 
 interface WandProps {
@@ -89,7 +90,10 @@ export default function Ausstellungswand({ profil, onZurueck }: { profil: Profil
       <div className="pw-page pw-wide">
         <div className="pw-top pw-noprint">
           <button className="pw-btn pw-sec pw-small" onClick={onZurueck}>← Zurück zur Übersicht</button>
-          <button className="pw-btn pw-small" onClick={() => window.print()}>Lernpass drucken</button>
+          <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap' }}>
+            <VollbildKnopf className="pw-btn pw-sec pw-small" />
+            <button className="pw-btn pw-small" onClick={() => window.print()}>Lernpass drucken</button>
+          </div>
         </div>
         <h1 className="pw-h1">{'Deine Ausstellungswand'}</h1>
         <p className="pw-lead" style={{ marginBottom: 14 }}>

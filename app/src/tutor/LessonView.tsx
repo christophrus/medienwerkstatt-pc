@@ -8,6 +8,7 @@ import { fuelle, questFuer } from '../core/quests';
 import { lektion as findeLektion } from '../core/lessons';
 import { Lektion, ROOT_NAMES, Schritt, Sprecher, TutorEvent } from '../core/types';
 import { Profil, markiereErledigt, merkeLetzte } from '../profile/profileStore';
+import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher } from './Figur';
 import { editorAbweg, brauchtEditor } from './abweg';
 import { Hinweis } from './Hinweis';
@@ -500,6 +501,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
           {!(s.phase === 'erfolg' && letzterPosten) && (
             <button className="pw-btn pw-sec pw-klein" onClick={onUebersicht}>Pause / zur Übersicht</button>
           )}
+          <VollbildKnopf className="pw-btn pw-sec pw-klein" />
         </div>
       </aside>
 
