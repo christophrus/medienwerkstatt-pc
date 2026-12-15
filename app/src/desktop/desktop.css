@@ -1,0 +1,622 @@
+/* Simulierter Windows-11-Desktop. Alle Klassen mit Präfix "w11-". */
+
+.w11-desktop {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  font-family: 'Segoe UI Variable', 'Segoe UI', system-ui, sans-serif;
+  font-size: 16px;
+  color: #1b1b1b;
+  user-select: none;
+  background:
+    radial-gradient(ellipse at 28% 62%, rgba(86, 160, 244, 0.85) 0%, rgba(86, 160, 244, 0) 55%),
+    radial-gradient(ellipse at 78% 24%, rgba(190, 220, 252, 0.9) 0%, rgba(190, 220, 252, 0) 50%),
+    linear-gradient(135deg, #d6e6fa 0%, #9cc0ee 50%, #5f93dc 100%);
+}
+
+.w11-desktop button { font-family: inherit; font-size: inherit; color: inherit; }
+
+/* ---------- Desktop-Symbole ---------- */
+
+.w11-desk-icons {
+  position: absolute;
+  top: 12px;
+  left: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.w11-desk-icon {
+  width: 104px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: default;
+}
+.w11-desk-icon:hover { background: rgba(255, 255, 255, 0.28); border-color: rgba(255, 255, 255, 0.35); }
+.w11-desk-icon--selected,
+.w11-desk-icon--selected:hover { background: rgba(255, 255, 255, 0.42); border-color: rgba(255, 255, 255, 0.7); }
+.w11-desk-label {
+  color: #fff;
+  font-size: 15.5px;
+  text-align: center;
+  text-shadow: 0 1px 3px rgba(0, 20, 60, 0.75);
+}
+
+/* ---------- Taskleiste ---------- */
+
+.w11-taskbar {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 52px;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  padding-left: 8px;
+  background: rgba(243, 247, 252, 0.88);
+  backdrop-filter: blur(18px);
+  border-top: 1px solid rgba(255, 255, 255, 0.7);
+  z-index: 50;
+}
+.w11-taskbar-center { display: flex; gap: 6px; }
+.w11-taskbtn {
+  position: relative;
+  width: 46px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.w11-taskbtn:hover { background: rgba(255, 255, 255, 0.85); }
+.w11-alias { position: absolute; inset: 0; pointer-events: none; }
+.w11-desk-bg { position: absolute; inset: 0; }
+.w11-taskbtn--active { background: rgba(255, 255, 255, 0.7); }
+.w11-taskbtn--active.w11-taskbtn--open::after { width: 24px; margin-left: -12px; background: #1b6fc8; }
+.w11-taskbtn--open::after {
+  content: '';
+  position: absolute;
+  bottom: 2px;
+  left: 50%;
+  width: 16px;
+  height: 3px;
+  margin-left: -8px;
+  border-radius: 2px;
+  background: #2f8fe6;
+}
+.w11-clock {
+  position: absolute;
+  right: 14px;
+  top: 0;
+  bottom: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: flex-end;
+  font-size: 13.5px;
+  line-height: 1.25;
+  padding: 0 8px;
+}
+
+/* ---------- Explorer-Fenster ---------- */
+
+.w11-window {
+  position: absolute;
+  top: 4%;
+  left: 140px;
+  right: 3%;
+  bottom: calc(52px + 3%);
+  display: flex;
+  flex-direction: column;
+  background: #f3f3f3;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 12px 40px rgba(0, 30, 80, 0.35), 0 2px 8px rgba(0, 0, 0, 0.18);
+  overflow: hidden;
+  z-index: 10;
+}
+.w11-window--explorer { }
+.w11-window--editor { top: 5%; left: 6%; right: auto; bottom: auto; width: 56%; height: 58%; min-width: 360px; }
+.w11-window--fotos { top: 22%; left: 30%; right: auto; bottom: auto; width: 60%; height: 62%; min-width: 380px; }
+.w11-window--active { box-shadow: 0 16px 48px rgba(0, 30, 80, 0.45), 0 2px 8px rgba(0, 0, 0, 0.22); }
+.w11-window:not(.w11-window--active) .w11-titlebar { background: #f1f4f8; color: #5b6673; }
+.w11-window.w11-window--max { top: 0; left: 0; right: 0; bottom: 52px; width: auto; height: auto; border-radius: 0; min-width: 0; }
+
+.w11-titlebar {
+  flex: none;
+  height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding-left: 14px;
+  background: #e9eff7;
+}
+.w11-titlebar-icon { display: grid; }
+.w11-titlebar-text { flex: 1; font-size: 15px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.w11-titlebar-buttons { display: flex; height: 100%; }
+.w11-winbtn {
+  width: 54px;
+  height: 100%;
+  display: grid;
+  place-items: center;
+  border: none;
+  background: transparent;
+  cursor: pointer;
+}
+.w11-winbtn:hover { background: rgba(0, 0, 0, 0.07); }
+.w11-winbtn--close:hover { background: #c42b1c; color: #fff; }
+
+.w11-navbar {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px 8px;
+  background: #f3f3f3;
+}
+.w11-navbtn {
+  width: 42px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.w11-navbtn:hover:not(:disabled) { background: #dfe9f5; }
+.w11-navbtn:disabled { opacity: 0.35; cursor: default; }
+.w11-address {
+  flex: 1;
+  min-width: 0;
+  height: 40px;
+  margin-left: 6px;
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 0 10px;
+  background: #fff;
+  border: 1px solid #d5dbe3;
+  border-bottom-color: #8a97a6;
+  border-radius: 6px;
+  overflow: hidden;
+  white-space: nowrap;
+}
+.w11-address-icon { display: grid; margin-right: 4px; }
+.w11-crumb {
+  height: 32px;
+  padding: 0 8px;
+  border: none;
+  border-radius: 4px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 15.5px;
+}
+.w11-crumb:hover { background: #e3eefb; }
+.w11-crumb--last { font-weight: 600; }
+.w11-crumb-sep { color: #6c7a89; flex: none; }
+
+.w11-body { flex: 1; min-height: 0; display: flex; }
+
+.w11-sidebar {
+  flex: none;
+  width: 230px;
+  padding: 8px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  background: #f3f3f3;
+  overflow: auto;
+}
+.w11-side-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 42px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.w11-side-item:hover { background: #e3eefb; }
+.w11-side-item--active { background: #d6e8fb; font-weight: 600; box-shadow: inset 3px 0 0 #2f7fd6; }
+.w11-side-item--active:hover { background: #cbe0f8; }
+.w11-side-sep { height: 1px; margin: 8px 6px; background: #d3d9e0; }
+
+.w11-content {
+  flex: 1;
+  min-width: 0;
+  position: relative;
+  overflow: auto;
+  background: #fff;
+  border-top-left-radius: 8px;
+  border-top: 1px solid #e1e5ea;
+  border-left: 1px solid #e1e5ea;
+}
+.w11-grid {
+  display: flex;
+  flex-wrap: wrap;
+  align-content: flex-start;
+  gap: 8px;
+  padding: 16px;
+}
+.w11-empty {
+  position: absolute;
+  top: 36px;
+  left: 0;
+  right: 0;
+  text-align: center;
+  color: #7a8794;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.w11-item {
+  position: relative;
+  width: 128px;
+  padding: 10px 6px 8px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  cursor: default;
+}
+.w11-item:hover { background: #e8f3ff; border-color: #d4e8fb; }
+.w11-item--selected,
+.w11-item--selected:hover { background: #cce8ff; border-color: #7cc0f7; }
+.w11-item--cut .w11-item-icon { opacity: 0.45; }
+.w11-item-name {
+  max-width: 100%;
+  font-size: 15.5px;
+  line-height: 1.25;
+  text-align: center;
+  overflow-wrap: anywhere;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+.w11-item--selected .w11-item-name { -webkit-line-clamp: 4; }
+.w11-rename {
+  width: 100%;
+  font: inherit;
+  font-size: 15.5px;
+  text-align: center;
+  padding: 3px 4px;
+  border: 2px solid #2f7fd6;
+  border-radius: 4px;
+  background: #fff;
+  color: #1b1b1b;
+  outline: none;
+  user-select: text;
+}
+.w11-rename::selection { background: #2f7fd6; color: #fff; }
+
+.w11-statusbar {
+  flex: none;
+  height: 34px;
+  display: flex;
+  align-items: center;
+  padding: 0 16px;
+  font-size: 14px;
+  color: #4a5561;
+  background: #f3f3f3;
+}
+
+/* ---------- Kontextmenü ---------- */
+
+.w11-menu {
+  min-width: 260px;
+  padding: 6px;
+  background: rgba(252, 252, 253, 0.97);
+  border: 1px solid rgba(0, 0, 0, 0.14);
+  border-radius: 8px;
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.28), 0 1px 4px rgba(0, 0, 0, 0.14);
+  z-index: 100;
+}
+.w11-menu--main { position: absolute; }
+
+.w11-menu-iconrow { display: flex; gap: 2px; padding-bottom: 2px; }
+.w11-menu-icon {
+  flex: 1;
+  min-height: 48px;
+  padding: 6px 4px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.w11-menu-icon:hover { background: #dcebfb; }
+.w11-menu-icon-label { font-size: 12.5px; line-height: 1.1; }
+
+.w11-menu-item {
+  width: 100%;
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 0 12px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+}
+.w11-menu-item:hover:not(.w11-menu-item--disabled),
+.w11-menu-item--open { background: #dcebfb; }
+.w11-menu-item--disabled { color: #8d959e; cursor: default; opacity: 0.45; }
+.w11-menu-item-icon { width: 24px; height: 24px; display: grid; place-items: center; flex: none; }
+.w11-menu-item-label { flex: 1; }
+.w11-menu-item-arrow { flex: none; color: #5a6672; }
+.w11-menu-sep { height: 1px; margin: 5px 6px; background: #dde1e6; }
+
+.w11-sub-wrap { position: relative; }
+.w11-submenu {
+  position: absolute;
+  top: -8px;
+  left: calc(100% - 4px);
+  min-width: 230px;
+}
+/* unsichtbare Brücke, damit die Maus diagonal hinüberfahren kann */
+.w11-submenu::before {
+  content: '';
+  position: absolute;
+  top: -20px;
+  bottom: -20px;
+  left: -22px;
+  width: 22px;
+}
+.w11-submenu--left { left: auto; right: calc(100% - 4px); }
+.w11-submenu--left::before { left: auto; right: -22px; }
+.w11-submenu--up { top: auto; bottom: -8px; }
+
+/* ---------- Bestätigungsdialog ---------- */
+
+.w11-dialog-overlay {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: rgba(10, 30, 60, 0.28);
+  z-index: 200;
+}
+.w11-dialog {
+  width: min(460px, 90%);
+  padding: 24px;
+  background: #fbfcfd;
+  border: 1px solid rgba(0, 0, 0, 0.15);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+}
+.w11-dialog-title { font-size: 19px; font-weight: 600; margin-bottom: 10px; }
+.w11-dialog-text { color: #3c4651; line-height: 1.4; margin-bottom: 22px; }
+.w11-dialog-buttons { display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.w11-btn {
+  min-height: 42px;
+  padding: 0 18px;
+  border: 1px solid #c9d0d8;
+  border-radius: 6px;
+  background: #fff;
+  cursor: pointer;
+}
+.w11-btn:hover { background: #eef4fb; }
+.w11-desktop .w11-btn--danger { background: #c42b1c; border-color: #c42b1c; color: #fff; }
+.w11-desktop .w11-btn--danger:hover { background: #a82315; }
+.w11-btn:focus-visible { outline: 3px solid #2f7fd6; outline-offset: 2px; }
+
+.w11-titlebar { cursor: default; touch-action: none; }
+.w11-winbtn { position: relative; }
+
+/* ---------- Startmenü ---------- */
+.w11-startmenu {
+  position: absolute;
+  left: 12px;
+  bottom: 62px;
+  width: min(620px, calc(100% - 24px));
+  max-height: calc(100% - 76px);
+  overflow: auto;
+  display: flex;
+  flex-direction: column;
+  padding: 20px 22px 0;
+  background: rgba(243, 247, 252, 0.97);
+  backdrop-filter: blur(24px);
+  border: 1px solid rgba(0, 0, 0, 0.12);
+  border-radius: 12px;
+  box-shadow: 0 16px 48px rgba(0, 30, 80, 0.4);
+  z-index: 60;
+}
+.w11-start-search {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 44px;
+  padding: 0 16px;
+  border-radius: 22px;
+  background: #fff;
+  border: 1px solid #d5dbe3;
+  border-bottom-color: #8a97a6;
+  color: #6c7a89;
+  font-size: 15px;
+}
+.w11-start-head { margin: 22px 4px 10px; font-weight: 600; font-size: 16px; }
+.w11-start-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.w11-start-tile {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 14px 6px 12px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  font-size: 15px;
+  cursor: pointer;
+}
+.w11-start-tile:hover { background: #fff; border-color: #d5dbe3; }
+.w11-start-tile--grey { color: #7b8794; }
+.w11-start-hint { min-height: 28px; margin: 10px 4px 4px; font-size: 15px; color: #2a5a8f; }
+.w11-start-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 -22px;
+  padding: 12px 22px;
+  background: #e8eef6;
+  border-top: 1px solid #d5dbe3;
+  position: sticky;
+  bottom: 0;
+}
+.w11-start-user { display: flex; align-items: center; gap: 12px; font-size: 16px; }
+.w11-start-avatar {
+  width: 38px;
+  height: 38px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: #2f8fe6;
+  color: #fff;
+  font-weight: 600;
+}
+.w11-start-power {
+  width: 46px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  cursor: pointer;
+}
+.w11-start-power:hover { background: #d6e3f3; }
+
+/* ---------- Editor ---------- */
+.w11-menubar { flex: none; display: flex; gap: 4px; padding: 2px 10px 4px; background: #f3f3f3; font-size: 15px; }
+.w11-menubar span { padding: 5px 12px; border-radius: 5px; cursor: default; }
+.w11-menubar span:hover { background: #e3eefb; }
+.w11-editor-text {
+  flex: 1;
+  min-height: 0;
+  resize: none;
+  border: none;
+  outline: none;
+  padding: 16px 20px;
+  background: #fff;
+  font-family: Consolas, 'Cascadia Mono', monospace;
+  font-size: 20px;
+  line-height: 1.5;
+  color: #1b1b1b;
+  user-select: text;
+}
+.w11-editor-status { display: flex; gap: 20px; }
+
+/* ---------- Fotos ---------- */
+.w11-fotos-galerie, .w11-fotos-gross { flex: 1; min-height: 0; display: flex; flex-direction: column; background: #fff; overflow: auto; }
+.w11-fotos-kopf { padding: 14px 20px 4px; font-size: 18px; font-weight: 600; }
+.w11-fotos-raster { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; padding: 12px 20px 20px; }
+.w11-foto-kachel {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 6px;
+  border: 2px solid transparent;
+  border-radius: 8px;
+  background: transparent;
+  cursor: pointer;
+  font-size: 14.5px;
+  text-align: left;
+}
+.w11-foto-kachel:hover { background: #eaf3fd; border-color: #b9d6f3; }
+.w11-foto-bild { width: 100%; aspect-ratio: 16 / 10; border-radius: 6px; display: block; }
+.w11-fotos-leiste { display: flex; align-items: center; gap: 16px; padding: 10px 16px; font-size: 17px; font-weight: 600; background: #f3f3f3; }
+.w11-fotos-buehne { flex: 1; min-height: 0; display: flex; align-items: center; gap: 10px; padding: 14px; background: #1f2a36; }
+.w11-fotos-buehne .w11-navbtn { background: rgba(255, 255, 255, 0.85); flex: none; }
+.w11-foto-gross { flex: 1; min-width: 0; max-height: 100%; aspect-ratio: 16 / 10; object-fit: contain; border-radius: 6px; }
+.w11-editor-status { white-space: nowrap; overflow: hidden; }
+.w11-editor-status span:first-child { flex: 1; }
+
+/* ---------- Editor: Datei-Menü ---------- */
+.w11-menubar { align-items: center; }
+.w11-menubar-datei { position: relative; }
+.w11-menubar-btn {
+  padding: 5px 12px;
+  border: none;
+  border-radius: 5px;
+  background: transparent;
+  font: inherit;
+  cursor: pointer;
+}
+.w11-menubar-btn:hover,
+.w11-menubar-btn--offen { background: #e3eefb; }
+.w11-editor-dateimenue { position: absolute; top: calc(100% + 4px); left: 0; min-width: 240px; }
+
+/* ---------- Speichern unter ---------- */
+.w11-speichern {
+  width: min(820px, 94%);
+  height: min(560px, 90%);
+  display: flex;
+  flex-direction: column;
+  background: #f3f3f3;
+  border: 1px solid rgba(0, 0, 0, 0.18);
+  border-radius: 8px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.35);
+  overflow: hidden;
+}
+.w11-speichern-titel {
+  flex: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  height: 44px;
+  padding-left: 16px;
+  font-size: 15px;
+}
+.w11-speichern-titel .w11-winbtn { height: 44px; }
+.w11-speichern .w11-body { min-height: 0; }
+.w11-speichern .w11-sidebar { width: 190px; }
+.w11-item--blass { opacity: 0.55; }
+.w11-speichern-fuss {
+  flex: none;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 14px 18px 16px;
+  border-top: 1px solid #e1e5ea;
+}
+.w11-speichern-zeile { display: flex; align-items: center; gap: 12px; }
+.w11-speichern-zeile > span:first-child { width: 90px; flex: none; color: #3c4651; }
+.w11-speichern-name {
+  flex: 1;
+  min-width: 0;
+  height: 38px;
+  padding: 0 10px;
+  font: inherit;
+  font-size: 16px;
+  border: 1px solid #b9c2cc;
+  border-bottom: 2px solid #2f7fd6;
+  border-radius: 5px;
+  background: #fff;
+}
+.w11-speichern-name:focus { outline: 2px solid #2f7fd6; outline-offset: 1px; }
+.w11-speichern-typ { color: #6c7a89; }
+.w11-desktop .w11-btn--primaer { background: #2569b5; border-color: #2569b5; color: #fff; }
+.w11-desktop .w11-btn--primaer:hover { background: #1d548f; }
+.w11-btn:disabled { opacity: 0.45; cursor: default; }

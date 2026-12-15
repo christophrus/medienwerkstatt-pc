@@ -1,0 +1,239 @@
+// Vorlesen. Alles läuft über sprich(); später durch vorab erzeugte MP3-Dateien
+// (ElevenLabs) austauschbar: nur diese zwei Funktionen ersetzen.
+
+export type Figur = 'ilona' | 'klaus';
+
+const WEIBLICH = ['katja', 'hedda', 'vicki', 'marlene', 'anna', 'petra', 'amala', 'seraphina', 'google deutsch', 'female', 'weiblich'];
+const MAENNLICH = ['stefan', 'conrad', 'hans', 'markus', 'killian', 'florian', 'male', 'männlich'];
+
+function deutscheStimmen(): SpeechSynthesisVoice[] {
+  if (typeof speechSynthesis === 'undefined') return [];
+  return speechSynthesis.getVoices().filter((v) => v.lang.toLowerCase().startsWith('de'));
+}
+
+function waehleStimme(figur: Figur): { voice?: SpeechSynthesisVoice; pitch: number } {
+  const de = deutscheStimmen();
+  if (de.length === 0) return { pitch: 1 };
+  const passt = (v: SpeechSynthesisVoice, liste: string[]) => liste.some((n) => v.name.toLowerCase().includes(n));
+  const gewuenscht = figur === 'ilona' ? WEIBLICH : MAENNLICH;
+  const gegenteil = figur === 'ilona' ? MAENNLICH : WEIBLICH;
+  const treffer =
+    de.find((v) => passt(v, gewuenscht) && v.lang === 'de-DE') ??
+    de.find((v) => passt(v, gewuenscht)) ??
+    de.find((v) => !passt(v, gegenteil) && v.lang === 'de-DE') ??
+    de[0];
+  // Gibt es nur eine Stimme, unterscheiden wir die Figuren über die Tonhöhe.
+  const eindeutig = passt(treffer, gewuenscht);
+  return { voice: treffer, pitch: eindeutig ? 1 : figur === 'ilona' ? 1.15 : 0.8 };
+}
+
+export function istSprachausgabeMoeglich(): boolean {
+  return typeof speechSynthesis !== 'undefined';
+}
+
+// ---------- Stimmen laden ----------
+// Chrome liefert die Stimmen erst kurz nach dem Start (Ereignis 'voiceschanged'). Wer vorher spricht,
+// bekommt die Standardstimme, und das Programm hält die Sprachausgabe für nicht vorhanden.
+// Deshalb wartet jede Ausgabe, bis die Stimmen da sind (höchstens 3 s nach dem Start).
+let stimmenGeladen = false;
+const wartende: (() => void)[] = [];
+function stimmenSindDa() {
+  if (stimmenGeladen) return;
+  stimmenGeladen = true;
+  wartende.splice(0).forEach((f) => f());
+}
+if (istSprachausgabeMoeglich()) {
+  if (speechSynthesis.getVoices().length > 0) stimmenGeladen = true;
+  else {
+    speechSynthesis.addEventListener?.('voiceschanged', () => { if (speechSynthesis.getVoices().length > 0) stimmenSindDa(); });
+    window.setTimeout(stimmenSindDa, 3000);
+  }
+} else stimmenGeladen = true;
+function nachDenStimmen(f: () => void) {
+  if (!stimmenGeladen && speechSynthesis.getVoices().length > 0) stimmenSindDa();
+  if (stimmenGeladen) f(); else wartende.push(f);
+}
+
+// ---------- Spricht gerade jemand? (damit die Übungsfläche erst danach frei wird) ----------
+let spricht = false;
+let sicherheit = 0;
+const hoerer = new Set<() => void>();
+function setzeSpricht(wert: boolean) {
+  if (spricht === wert) return;
+  spricht = wert;
+  hoerer.forEach((f) => f());
+}
+/** Ob gerade vorgelesen wird. Für useSyncExternalStore. */
+export const sprichtGerade = () => spricht;
+export function beiSprechwechsel(f: () => void): () => void {
+  hoerer.add(f);
+  return () => { hoerer.delete(f); };
+}
+
+/** Direkt nach cancel() verschluckt Chrome manchmal den nächsten Satz. Darum merken, wann zuletzt abgebrochen wurde. */
+let letzterAbbruch = -Infinity;
+const ABBRUCH_PAUSE_MS = 200;
+function abbrechen() {
+  if (!istSprachausgabeMoeglich()) return;
+  if (speechSynthesis.speaking || speechSynthesis.pending || speechSynthesis.paused) {
+    protokoll('cancel', `speaking=${speechSynthesis.speaking} pending=${speechSynthesis.pending} paused=${speechSynthesis.paused}`);
+    speechSynthesis.cancel();
+    letzterAbbruch = Date.now();
+  }
+}
+
+// ---------- Protokoll (zum Nachsehen, wenn die Stimme hakt: index.html?sprachlog) ----------
+export interface ProtokollEintrag { t: number; was: string; text: string }
+let protokollListe: ProtokollEintrag[] = [];
+const protokollHoerer = new Set<() => void>();
+const START = Date.now();
+export function protokoll(was: string, text = '') {
+  protokollListe = [...protokollListe.slice(-59), { t: Date.now() - START, was, text }];
+  protokollHoerer.forEach((f) => f());
+}
+export const protokollEintraege = () => protokollListe;
+export function beiProtokoll(f: () => void): () => void {
+  protokollHoerer.add(f);
+  return () => { protokollHoerer.delete(f); };
+}
+
+export function stoppeVorlesen() {
+  token++;
+  clearInterval(beobachter);
+  clearTimeout(sicherheit);
+  setzeSpricht(false);
+  abbrechen();
+}
+
+let token = 0;
+/** Chrome räumt Sprach-Objekte weg, die niemand mehr festhält – dann kommt nie ein „Ende“. Deshalb festhalten. */
+let aktuell: SpeechSynthesisUtterance | null = null;
+let beobachter = 0;
+
+/**
+ * Liest einen Text mit der Stimme der Figur vor. Bricht vorherige Ausgabe ab.
+ * `onEnde(echt)` kommt genau einmal: `echt` = es wurde wirklich gesprochen (false: Browser hat nie angefangen).
+ */
+export function sprich(text: string, figur: Figur, onEnde?: (echt: boolean) => void) {
+  token++;
+  const mein = token;
+  protokoll(`gewünscht (${figur})`, text.slice(0, 40));
+  clearInterval(beobachter);
+  if (!istSprachausgabeMoeglich() || !text) return;
+  abbrechen();
+  setzeSpricht(true);
+  if (!stimmenGeladen) {
+    // Schon sperren, solange die Stimmen laden – danach richtig sprechen.
+    nachDenStimmen(() => { if (mein === token) sprichJetzt(text, figur, onEnde, mein); });
+    return;
+  }
+  sprichJetzt(text, figur, onEnde, mein);
+}
+
+function sprichJetzt(text: string, figur: Figur, onEnde: ((echt: boolean) => void) | undefined, mein: number) {
+  const { voice, pitch } = waehleStimme(figur);
+  let gestartet = false;
+  let beendet = false;
+  let versuch = 0;
+  let t0 = 0;
+  const kurz = text.slice(0, 40);
+
+  const fertig = (grund: string) => {
+    if (beendet) return;
+    beendet = true;
+    if (mein !== token) return;
+    protokoll(`Ende (${grund})`, kurz);
+    clearInterval(beobachter);
+    clearTimeout(sicherheit);
+    aktuell = null;
+    setzeSpricht(false);
+    onEnde?.(gestartet);
+  };
+
+  const neu = () => {
+    const u = new SpeechSynthesisUtterance(text);
+    u.lang = 'de-DE';
+    if (voice) u.voice = voice;
+    u.rate = 0.9;
+    u.pitch = pitch;
+    u.onstart = () => {
+      if (aktuell !== u) return;
+      gestartet = true;
+      protokoll(`Start nach ${Date.now() - t0} ms`, kurz);
+    };
+    u.onend = () => { if (aktuell === u) fertig('Meldung'); };
+    u.onerror = (e) => {
+      if (aktuell !== u) return;
+      protokoll(`Fehler: ${e.error}`, kurz);
+      if (e.error !== 'interrupted' && e.error !== 'canceled') fertig('Fehler');
+    };
+    aktuell = u;
+    return u;
+  };
+
+  const los = () => {
+    if (mein !== token) return;
+    t0 = Date.now();
+    // Chrome kann im Zustand „angehalten“ hängen bleiben – dann spricht es erst viel später.
+    if (speechSynthesis.paused) speechSynthesis.resume();
+    protokoll(`speak (${voice?.name ?? 'Standardstimme'}${versuch ? ', 2. Versuch' : ''})`, kurz);
+    speechSynthesis.speak(neu());
+    clearInterval(beobachter);
+    beobachter = window.setInterval(() => {
+      if (mein !== token) { clearInterval(beobachter); return; }
+      const lauf = Date.now() - t0;
+      if (gestartet) {
+        // Nicht nur auf die Ende-Meldung verlassen: selbst nachsehen, ob Chrome noch spricht.
+        if (!speechSynthesis.speaking && !speechSynthesis.pending) fertig('nachgesehen');
+      } else if (lauf > 1500 && versuch === 0) {
+        // Hängt die Warteschlange (Satz startet nicht)? Chrome zurücksetzen und noch einmal versuchen.
+        versuch = 1;
+        protokoll('startet nicht – setze Sprachausgabe zurück', kurz);
+        clearInterval(beobachter);
+        speechSynthesis.cancel();
+        letzterAbbruch = Date.now();
+        window.setTimeout(los, ABBRUCH_PAUSE_MS);
+      } else if (lauf > 2500) {
+        fertig('nie gestartet');
+      }
+    }, 250);
+    clearTimeout(sicherheit);
+    sicherheit = window.setTimeout(() => fertig('Sicherheitsnetz'), text.length * 130 + 6000);
+  };
+  // Direkt nach cancel() verschluckt Chrome manchmal den nächsten Satz – kurz warten.
+  const warte = letzterAbbruch + ABBRUCH_PAUSE_MS - Date.now();
+  if (warte > 0) window.setTimeout(los, warte); else los();
+}
+
+/**
+ * Für Menschen, die noch nicht klicken können: Text (ggf. vorlesen) und danach nach `nachMs`
+ * automatisch `fertig` aufrufen. Wird wirklich gesprochen, geht es nach dem Satzende weiter;
+ * sonst nach der Lesezeit (Textlänge×60 ms + 2 s). Liefert eine Funktion zum Abbrechen.
+ */
+export function sprichUndWarte(text: string, figur: Figur, vorlesen: boolean, fertig: () => void, nachMs = 1500): () => void {
+  let timer = 0;
+  let erledigt = false;
+  let abgebrochen = false;
+  const nach = (ms: number) => {
+    if (erledigt) return;
+    erledigt = true;
+    clearTimeout(timer);
+    clearTimeout(netz);
+    timer = window.setTimeout(fertig, ms);
+  };
+  const lesezeit = text.length * 60 + 2000;
+  const start = Date.now();
+  let netz = 0;
+  if (vorlesen && istSprachausgabeMoeglich()) {
+    // Sicherheitsnetz: z. B. wenn „Noch mal vorlesen“ diesen Satz ersetzt hat und sein Ende nie kommt
+    netz = window.setTimeout(() => nach(nachMs), text.length * 130 + 8000);
+    sprich(text, figur, (echt) => {
+      if (abgebrochen) return;
+      if (echt) nach(nachMs);
+      else timer = window.setTimeout(() => nach(0), Math.max(0, lesezeit - (Date.now() - start)));
+    });
+  } else {
+    timer = window.setTimeout(fertig, lesezeit);
+  }
+  return () => { abgebrochen = true; erledigt = true; clearTimeout(timer); clearTimeout(netz); };
+}

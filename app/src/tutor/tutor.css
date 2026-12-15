@@ -1,0 +1,318 @@
+/* Tutor, Übersicht, Figuren. Präfix pw- */
+.pw-footer { margin-top: 40px; font-size: 15px; color: #8c8577; text-align: center; }
+
+/* Fernseher */
+.pw-tv-wrap { display: inline-flex; flex-direction: column; align-items: center; }
+.pw-tv {
+  background: #e9d9bb; border: 8px solid var(--pw-wood); border-radius: 22px; overflow: hidden; line-height: 0;
+  box-shadow: inset 0 0 0 2px var(--pw-wood-dark), 0 3px 8px rgba(80, 60, 30, .18);
+}
+.pw-tv img { width: 100%; height: auto; display: block; pointer-events: none; }
+.pw-tv-name { margin-top: 6px; font-size: 18px; font-weight: 600; }
+
+/* Übersicht */
+.pw-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 8px; }
+.pw-who { font-size: 20px; display: flex; align-items: center; gap: 10px; }
+.pw-who .pw-sym { font-size: 34px; }
+.pw-greet { display: flex; gap: 22px; align-items: center; margin: 14px 0 6px; }
+.pw-bubble {
+  position: relative; background: var(--pw-card); border: 2px solid var(--pw-line); border-radius: 18px; padding: 16px 20px;
+  font-size: 20px; line-height: 1.5; user-select: text;
+}
+.pw-greet .pw-bubble::before {
+  content: ''; position: absolute; left: -12px; top: 36px; width: 20px; height: 20px; background: var(--pw-card);
+  border-left: 2px solid var(--pw-line); border-bottom: 2px solid var(--pw-line); transform: rotate(45deg);
+}
+.pw-cards { display: grid; grid-template-columns: repeat(auto-fill, minmax(270px, 1fr)); gap: 18px; }
+.pw-card {
+  position: relative; text-align: left; border-radius: 20px; border: 2px solid var(--pw-line); background: var(--pw-card);
+  padding: 22px 22px 20px; cursor: pointer; color: var(--pw-text); font-size: 18px; min-height: 190px;
+  display: flex; flex-direction: column; gap: 8px;
+}
+.pw-card:hover { border-color: var(--pw-accent); background: var(--pw-accent-soft); }
+.pw-card:focus-visible { outline: 4px solid #9cc3c8; outline-offset: 2px; }
+.pw-card h3 { margin: 0; font-size: 24px; font-weight: 600; }
+.pw-card p { margin: 0; color: var(--pw-soft); }
+.pw-card .pw-go { margin-top: auto; color: var(--pw-accent-dark); font-weight: 600; font-size: 19px; }
+.pw-card.pw-done { background: var(--pw-ok-soft); border-color: #b9d3bc; }
+.pw-badge {
+  align-self: flex-start; display: inline-flex; align-items: center; gap: 6px; color: #3f6b4a; font-weight: 600;
+  border: 2px solid var(--pw-ok); border-radius: 999px; padding: 2px 14px; font-size: 17px; transform: rotate(-2deg);
+}
+.pw-pass { background: var(--pw-card); border: 2px solid var(--pw-line); border-radius: 18px; padding: 16px 22px; font-size: 19px; }
+.pw-pass ul { margin: 6px 0 0; padding-left: 26px; }
+
+/* Lektionsansicht */
+.pw-lektion { display: flex; height: 100%; background: #fff; }
+.pw-desk { flex: 1; position: relative; min-width: 0; overflow: hidden; isolation: isolate; }
+.pw-lock { position: absolute; inset: 0; z-index: 100000; background: rgba(246, 241, 231, .45); cursor: default; }
+.pw-panel {
+  width: 340px; flex: none; background: var(--pw-bg); border-left: 2px solid var(--pw-line); display: flex; flex-direction: column;
+  padding: 16px 16px 14px; gap: 12px; overflow-y: auto;
+}
+.pw-panel .pw-bubble { font-size: 19px; }
+.pw-panel .pw-bubble::before {
+  content: ''; position: absolute; top: -11px; left: 50%; margin-left: -10px; width: 18px; height: 18px; background: var(--pw-card);
+  border-left: 2px solid var(--pw-line); border-top: 2px solid var(--pw-line); transform: rotate(45deg);
+}
+.pw-who-fig { display: flex; justify-content: center; }
+.pw-tipp { background: #fbf3dc; border: 2px solid #ead9a4; border-radius: 14px; padding: 12px 16px; font-size: 18px; user-select: text; }
+.pw-tipp b { display: block; font-size: 16px; color: #7a6a30; margin-bottom: 2px; }
+.pw-offer { background: var(--pw-accent-soft); border-radius: 12px; padding: 10px 14px; font-size: 18px; margin-top: 10px; }
+.pw-prog { text-align: center; font-size: 17px; color: var(--pw-soft); }
+.pw-dots { display: flex; justify-content: center; gap: 9px; margin-top: 6px; }
+.pw-dot { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--pw-accent); }
+.pw-dot.pw-past { background: var(--pw-accent); }
+.pw-dot.pw-now { background: #a9cfd3; }
+.pw-actions { display: flex; flex-direction: column; gap: 10px; }
+.pw-actions .pw-btn { width: 100%; min-height: 56px; font-size: 19px; padding: 8px 14px; }
+.pw-spacer { flex: 1; }
+.pw-stamp {
+  align-self: center; margin: 4px 0; padding: 8px 26px; border: 4px solid var(--pw-ok); color: #3f6b4a; border-radius: 16px;
+  font-size: 30px; font-weight: 700; transform: rotate(-5deg); animation: pw-fade 1.4s ease-out both;
+}
+@keyframes pw-fade { from { opacity: 0; transform: rotate(-5deg) scale(.92); } to { opacity: 1; transform: rotate(-5deg) scale(1); } }
+.pw-help-done { text-align: center; color: var(--pw-soft); font-size: 17px; }
+
+/* Hervorhebung + Hand */
+.pw-glow {
+  position: fixed; pointer-events: none; z-index: 2147483000; border-radius: 12px;
+  border: 4px solid rgba(63, 127, 134, .9); background: rgba(63, 127, 134, .10);
+  box-shadow: 0 0 0 6px rgba(63, 127, 134, .25), 0 0 26px 8px rgba(63, 127, 134, .35);
+  transition: left .25s ease, top .25s ease, width .25s ease, height .25s ease;
+}
+.pw-hand {
+  position: fixed; left: 0; top: 0; pointer-events: none; z-index: 2147483001; width: 90px; height: 120px;
+  transition: transform 2.2s cubic-bezier(.4, 0, .2, 1);
+}
+.pw-hand-inner { position: absolute; inset: 0; animation: pw-tap 2.6s ease-in-out 2.2s infinite; }
+@keyframes pw-tap { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(10px); } }
+.pw-thread { position: absolute; left: 44px; bottom: 60px; width: 2px; height: 3000px; background: rgba(90, 70, 40, .55); }
+@media (prefers-reduced-motion: reduce) {
+  .pw-hand { transition: none; } .pw-hand-inner { animation: none; } .pw-stamp { animation: none; }
+}
+
+/* Kleine Bildschirme (z. B. 1366×768): Panel kompakter, damit alle Knöpfe ohne Scrollen sichtbar sind */
+@media (max-height: 820px) {
+  .pw-panel { gap: 8px; padding-top: 10px; }
+  .pw-panel .pw-tv { width: 104px !important; border-width: 6px; }
+  .pw-panel .pw-tv-name { font-size: 16px; margin-top: 2px; }
+  .pw-panel .pw-bubble { font-size: 17.5px; }
+}
+
+/* ---------- Übersicht als Weg ---------- */
+.pw-page.pw-wide { max-width: 1240px; padding-top: 18px; }
+.pw-soft { color: var(--pw-soft); }
+.pw-greet { margin: 8px 0 0; }
+.pw-greet-text { flex: 1; font-size: 20px; }
+.pw-greet-aktion { display: flex; align-items: center; gap: 18px; margin-top: 10px; flex-wrap: wrap; }
+.pw-gross-btn { min-height: 68px; font-size: 24px; padding: 12px 40px; }
+.pw-weg-hinweis { margin: -6px 0 10px; font-size: 18px; }
+.pw-h2 { margin-top: 18px; }
+
+.pw-weg {
+  position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 44px 58px; padding: 6px 0 10px;
+}
+/* Der Weg: gestrichelte Wegstücke verbinden die Haltestellen auf Höhe der Nummern */
+.pw-pos0::after, .pw-pos1::after, .pw-pos4::after, .pw-pos5::after {
+  content: ''; position: absolute; right: -58px; top: 36px; width: 58px; height: 14px; z-index: -1;
+  background: #e6d6b4; border-radius: 8px; box-shadow: inset 0 0 0 2px #d6c298;
+}
+.pw-pos2::after { content: ''; position: absolute; bottom: -44px; left: calc(50% - 7px); width: 14px; height: 44px; z-index: -1; background: #e6d6b4; box-shadow: inset 0 0 0 2px #d6c298; }
+.pw-halt {
+  position: relative; z-index: 1; text-align: left; background: var(--pw-card); border: 2px solid var(--pw-line); border-radius: 22px;
+  padding: 16px 18px 14px; color: var(--pw-text); font-size: 18px; box-shadow: 0 3px 10px rgba(120, 95, 50, .10);
+}
+.pw-pos0 { grid-column: 1; grid-row: 1; } .pw-pos1 { grid-column: 2; grid-row: 1; } .pw-pos2 { grid-column: 3; grid-row: 1; }
+.pw-pos3 { grid-column: 3; grid-row: 2; } .pw-pos4 { grid-column: 2; grid-row: 2; } .pw-pos5 { grid-column: 1; grid-row: 2; }
+.pw-halt.pw-fertig { background: var(--pw-ok-soft); border-color: #b9d3bc; }
+.pw-halt.pw-hier { border-color: var(--pw-accent); box-shadow: 0 0 0 5px rgba(63, 127, 134, .18), 0 3px 10px rgba(120, 95, 50, .12); }
+.pw-halt-kopf { display: flex; gap: 12px; align-items: center; }
+.pw-halt-kopf h3 { margin: 0; font-size: 21px; font-weight: 600; line-height: 1.2; }
+.pw-halt-station { color: var(--pw-soft); font-size: 17px; }
+.pw-halt-nr {
+  flex: none; width: 46px; height: 46px; border-radius: 50%; background: var(--pw-wood); color: #fff; font-size: 24px; font-weight: 700;
+  display: flex; align-items: center; justify-content: center; border: 3px solid #fff; box-shadow: 0 0 0 2px var(--pw-wood-dark);
+}
+.pw-halt-nr.pw-ziel { background: #d9a441; box-shadow: 0 0 0 2px #b9852a; }
+.pw-fertig .pw-halt-nr { background: var(--pw-ok); box-shadow: 0 0 0 2px #46734f; }
+.pw-halt-stempel { display: flex; align-items: center; gap: 8px; font-size: 26px; margin-top: 8px; }
+.pw-halt-stempel .pw-stempel { font-size: 15px; }
+.pw-bald { margin-top: 18px; padding: 14px; border: 2px dashed var(--pw-line); border-radius: 14px; color: var(--pw-soft); text-align: center; }
+.pw-steine { list-style: none; margin: 10px 0 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+.pw-stein-zeile {
+  width: 100%; display: flex; align-items: center; gap: 12px; text-align: left; padding: 6px 10px; border-radius: 14px;
+  border: 2px solid transparent; background: transparent; font-size: 18px; color: var(--pw-text); cursor: pointer; min-height: 46px;
+}
+.pw-stein-zeile:hover { background: var(--pw-accent-soft); border-color: var(--pw-accent); }
+.pw-stein-zeile:focus-visible { outline: 4px solid #9cc3c8; outline-offset: 1px; }
+.pw-stein {
+  flex: none; width: 30px; height: 24px; border-radius: 50% 50% 46% 46%; background: #d8cdb6; border: 2px solid #b7a98a;
+  display: flex; align-items: center; justify-content: center; color: #fff; font-size: 16px; font-weight: 700;
+}
+.pw-stein-zeile.pw-ok .pw-stein { background: var(--pw-ok); border-color: #46734f; }
+.pw-stein-zeile.pw-empf { background: #fff6d8; border-color: #e3c25a; animation: pw-sanft 2.8s ease-in-out infinite; }
+.pw-stein-zeile.pw-empf .pw-stein { background: #e8c25a; border-color: #b9962b; }
+@keyframes pw-sanft { 0%, 100% { box-shadow: 0 0 0 0 rgba(227, 194, 90, .0); } 50% { box-shadow: 0 0 0 6px rgba(227, 194, 90, .35); } }
+.pw-stein-titel { display: flex; flex-direction: column; line-height: 1.25; }
+.pw-hier-label { font-size: 15px; color: #8a6d12; font-weight: 600; }
+.pw-stein-bald { color: var(--pw-soft); padding: 6px 10px; display: flex; gap: 12px; align-items: center; opacity: .7; }
+.pw-stein-info { margin: 2px 8px 6px 52px; font-size: 16px; color: var(--pw-soft); }
+.pw-wand-karte { cursor: pointer; text-align: left; }
+.pw-wand-karte:hover { border-color: var(--pw-accent); background: var(--pw-accent-soft); }
+.pw-wand-karte .pw-wand { margin-top: 12px; }
+
+@media (max-width: 960px) {
+  .pw-weg { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+  .pw-halt::after { display: none; }
+  .pw-pos0, .pw-pos1, .pw-pos2, .pw-pos3, .pw-pos4, .pw-pos5 { grid-column: 1; grid-row: auto; }
+}
+
+/* ---------- Ausstellungswand ---------- */
+.pw-wand {
+  display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 10px; padding: 14px 12px;
+  background: linear-gradient(#efe3c9, #e7d8b8); border: 2px solid #d6c298; border-radius: 14px;
+}
+.pw-slot { display: flex; flex-direction: column; align-items: center; min-width: 0; }
+.pw-rahmen {
+  position: relative; width: 100%; aspect-ratio: 1 / 1.1; background: #fffaf0; border: 7px solid #a98a5c; border-radius: 6px;
+  box-shadow: inset 0 0 0 3px #d9c49a, 0 4px 8px rgba(80, 60, 30, .25); display: flex; align-items: center; justify-content: center;
+  overflow: hidden;
+}
+.pw-bsym { font-size: 34px; line-height: 1; }
+.pw-rahmen.pw-leer { background: transparent; border: 3px dashed #b7a98a; box-shadow: none; color: #b7a98a; font-size: 30px; font-weight: 600; border-radius: 10px; }
+.pw-schild {
+  position: absolute; left: 6%; right: 6%; bottom: 8%; background: #fff; border: 2px solid #a98a5c; border-radius: 6px; padding: 1px 4px;
+  font-size: 13px; font-weight: 600; text-align: center; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+}
+.pw-wand.pw-gross { gap: 22px; padding: 28px 24px 18px; }
+.pw-gross .pw-bsym { font-size: 78px; }
+.pw-gross .pw-rahmen { border-width: 12px; }
+.pw-gross .pw-rahmen.pw-leer { font-size: 64px; }
+.pw-gross .pw-schild { font-size: 22px; padding: 4px 8px; border-width: 3px; }
+.pw-plakette { margin-top: 12px; text-align: center; font-size: 17px; color: var(--pw-soft); display: flex; flex-direction: column; gap: 2px; }
+.pw-plakette strong { color: var(--pw-text); font-size: 19px; }
+
+.pw-lernpass { background: var(--pw-card); border: 2px solid var(--pw-line); border-radius: 18px; padding: 18px 24px; font-size: 19px; }
+.pw-lernpass-kopf { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; }
+.pw-lernpass-kopf .pw-sym { font-size: 40px; }
+.pw-lernpass-titel { font-size: 24px; font-weight: 600; }
+.pw-pass-liste { list-style: none; margin: 8px 0 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.pw-pass-liste li { display: flex; gap: 14px; align-items: flex-start; border-top: 1px solid var(--pw-line); padding-top: 10px; }
+.pw-stempel {
+  display: inline-flex; align-items: center; gap: 4px; flex: none; color: #3f6b4a; font-weight: 700; border: 3px solid var(--pw-ok);
+  border-radius: 10px; padding: 2px 12px; font-size: 18px; transform: rotate(-3deg); background: rgba(255, 255, 255, .6);
+}
+.pw-stempel.pw-klein { font-size: 15px; padding: 1px 8px; margin-top: 2px; }
+
+/* ---------- Quest-Szene (Anfang/Ende) ---------- */
+.pw-szene {
+  height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 18px 24px;
+  background: var(--pw-bg); overflow-y: auto;
+}
+.pw-szene-overlay { position: absolute; inset: 0; z-index: 2147482000; background: var(--pw-bg); }
+.pw-szene-kopf { font-size: 22px; color: var(--pw-soft); font-weight: 600; text-align: center; }
+.pw-szene-tvs { display: flex; gap: 48px; justify-content: center; align-items: flex-end; }
+.pw-szene-fig { opacity: .55; transform: scale(.93); transition: opacity .6s, transform .6s; }
+.pw-szene-fig.pw-spricht { opacity: 1; transform: scale(1.03); }
+.pw-szene-text { max-width: 760px; width: 100%; font-size: 23px; text-align: left; min-height: 100px; }
+.pw-szene-wer { display: block; font-size: 17px; font-weight: 600; color: var(--pw-accent-dark); margin-bottom: 2px; }
+.pw-szene-knoepfe { display: flex; gap: 16px; justify-content: center; flex-wrap: wrap; min-height: 68px; align-items: center; }
+.pw-szene-knoepfe .pw-btn { min-width: 220px; min-height: 64px; font-size: 22px; }
+.pw-gleich {
+  text-align: center; color: var(--pw-accent-dark); background: var(--pw-accent-soft); border-radius: 14px; padding: 10px 14px;
+  font-size: 18px; animation: pw-atmen 2.4s ease-in-out infinite;
+}
+@keyframes pw-atmen { 0%, 100% { opacity: .65; } 50% { opacity: 1; } }
+
+.pw-feier { width: 100%; max-width: 760px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.pw-feier-buehne { position: relative; width: 100%; display: flex; flex-direction: column; align-items: center; }
+.pw-feier-wand { width: 100%; margin-top: 150px; }
+.pw-stueck {
+  position: absolute; top: 0; left: 50%; width: 130px; height: 140px; margin-left: -65px; background: #fffaf0; border: 10px solid #a98a5c;
+  border-radius: 8px; box-shadow: inset 0 0 0 3px #d9c49a, 0 8px 22px rgba(80, 60, 30, .35); display: flex; align-items: center; justify-content: center;
+  z-index: 3; animation: pw-erscheint 1s ease-out backwards; transition: transform 2.2s cubic-bezier(.45, 0, .25, 1);
+}
+.pw-stueck .pw-bsym { font-size: 64px; }
+.pw-stueck.pw-weg { opacity: 0; transition: none; animation: none; }
+@keyframes pw-erscheint { from { opacity: 0; transform: scale(.6); } to { opacity: 1; transform: scale(1); } }
+.pw-feier-titel { font-size: 24px; font-weight: 600; text-align: center; min-height: 34px; }
+
+/* ---------- Lektion: Ergänzungen ---------- */
+.pw-paar { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.pw-paar .pw-btn { min-height: 76px; font-size: 19px; line-height: 1.2; padding: 8px 10px; }
+.pw-paar .pw-btn:only-child { grid-column: 1 / -1; }
+.pw-btn.pw-pause { background: var(--pw-card); color: var(--pw-accent-dark); border-color: var(--pw-accent); }
+.pw-btn.pw-pause:hover { background: var(--pw-accent-soft); }
+.pw-actions .pw-btn.pw-klein { min-height: 44px; font-size: 17px; }
+.pw-platzhalter { height: 100%; display: flex; align-items: center; justify-content: center; background: #f4efe3; }
+.pw-platzhalter-box { max-width: 520px; text-align: center; padding: 24px; font-size: 21px; color: var(--pw-soft); }
+.pw-platzhalter-box h2 { color: var(--pw-text); margin: 6px 0; font-size: 28px; }
+
+/* ---------- Drucken (Lernpass) ---------- */
+@media print {
+  html, body, #root, .pw-app, .pw-scroll { height: auto !important; overflow: visible !important; }
+  .pw-noprint, .pw-footer { display: none !important; }
+  .pw-app { background: #fff !important; }
+  .pw-wand, .pw-lernpass { box-shadow: none; break-inside: avoid; }
+  .pw-pass-liste li { break-inside: avoid; }
+  .pw-page.pw-wide { max-width: none; padding: 0; }
+}
+
+/* ---------- Wer ist dran? (Knopf klicken oder selbst handeln) ---------- */
+.pw-dran { border-radius: 14px; padding: 10px 14px; font-size: 18px; text-align: center; }
+.pw-dran-du {
+  background: #fff4d6; border: 3px solid #e3b23c; display: flex; flex-direction: column; gap: 2px;
+}
+.pw-dran-gross { font-size: 24px; font-weight: 700; color: #7a5410; }
+.pw-dran-klein { font-size: 18px; color: #6b4e14; }
+.pw-dran-knopf { background: var(--pw-accent-soft); color: var(--pw-accent-dark); }
+.pw-dran-knopf b { white-space: nowrap; }
+.pw-dran-pfeil { display: block; font-size: 18px; line-height: 1; margin-top: 4px; animation: pw-wippen 1.6s ease-in-out infinite; }
+.pw-dran-hoeren { background: var(--pw-accent-soft); color: var(--pw-accent-dark); animation: pw-atmen 2.4s ease-in-out infinite; }
+@keyframes pw-wippen { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+
+/* Rahmen um die Übungsfläche, wenn die Person selbst dran ist */
+.pw-desk-dran::after {
+  content: ''; position: absolute; inset: 0; pointer-events: none; z-index: 2147480000;
+  box-shadow: inset 0 0 0 5px #e3b23c, inset 0 0 22px 6px rgba(227, 178, 60, .35);
+}
+
+/* Gesperrte Fläche: sagen, warum und wo es weitergeht */
+.pw-lock { display: flex; align-items: flex-start; justify-content: center; padding-top: 24px; }
+/* Oben statt in der Mitte: sonst verdeckt der Hinweis genau das, worum es gerade geht. */
+.pw-lock-text {
+  background: var(--pw-card); border: 2px solid var(--pw-line); border-radius: 18px; padding: 18px 26px; max-width: 460px;
+  font-size: 22px; line-height: 1.4; color: var(--pw-text); text-align: center; box-shadow: 0 6px 20px rgba(80, 60, 30, .15);
+}
+
+/* Der eine Knopf, auf den es ankommt: pulsiert sanft */
+.pw-btn.pw-weiter { font-weight: 600; }
+.pw-btn.pw-ruft { animation: pw-ruft 2s ease-in-out infinite; }
+@keyframes pw-ruft { 0%, 100% { box-shadow: 0 0 0 0 rgba(63, 127, 134, .0); } 50% { box-shadow: 0 0 0 7px rgba(63, 127, 134, .30); } }
+@media (prefers-reduced-motion: reduce) {
+  .pw-dran-pfeil, .pw-dran-hoeren, .pw-btn.pw-ruft { animation: none; }
+}
+
+/* Sprach-Protokoll (nur mit ?sprachlog) */
+.pw-sprachlog {
+  position: fixed; left: 8px; bottom: 8px; z-index: 2147483600; width: 560px; max-height: 45vh; overflow: hidden;
+  background: rgba(20, 20, 20, .86); color: #eee; font: 12px/1.45 Consolas, monospace; padding: 8px 10px; border-radius: 8px;
+  pointer-events: none; user-select: text;
+}
+.pw-sprachlog span { color: #9cd; }
+.pw-sprachlog em { color: #bbb; font-style: normal; }
+
+/* Abweg: aus Versehen woanders gelandet – freundlich zurückführen */
+.pw-abweg {
+  margin: 10px 0 4px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #fff4dc;
+  border: 2px solid #e0a43a;
+  color: #5a3d0c;
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+.pw-abweg b { display: block; font-size: 1.2rem; margin-bottom: 4px; }

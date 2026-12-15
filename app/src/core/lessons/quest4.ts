@@ -1,0 +1,522 @@
+import { Lektion } from '../types';
+
+// Alle Lektionen der Station spielen im selben Dateisystem: Was eine Lektion anlegt,
+// ist in der nächsten schon da (Ordner „Ausstellung“ in Bilder, dann das kopierte Foto darin).
+const DATEIEN = [
+  'Dokumente/Einkaufsliste.txt',
+  'Dokumente/Brief an Oma.docx',
+  'Dokumente/Alter Zettel.txt',
+  'Bilder/Sommerfest.jpg',
+  'Bilder/Hund.jpg',
+  'Musik/Lieblingslied.mp3',
+];
+
+const START4: Lektion['start'] = { ort: 'Dokumente', explorerOffen: false, pfade: DATEIEN };
+
+export const QUEST4: Lektion[] = [
+  // ------------------------------------------------------------------
+  {
+    id: 'explorer-kennenlernen',
+    station: 'Ordner & Dateien',
+    titel: 'Der Explorer',
+    beschreibung: 'Du öffnest den Explorer und lernst seine Teile kennen: Seitenleiste, Inhalt, Adressleiste und Zurück-Pfeil.',
+    kannJetzt: 'Ich kann den Explorer öffnen und darin zwischen Dokumenten und Bildern wechseln.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Ich will meine Sachen für die Ausstellung ordentlich zusammen haben. Kann man sich im Explorer eine eigene Mappe machen?',
+    },
+    start: START4,
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Im Computer liegen ganz viele Dateien: Briefe, Fotos, Musik. Damit man sie wiederfindet, gibt es den Explorer. Er ist wie ein Aktenschrank mit Fächern und Mappen.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Öffne zuerst den Explorer: Mach einen Doppelklick auf die gelbe Mappe links oben auf dem Desktop.',
+        tipp: 'Zweimal schnell hintereinander mit der linken Maustaste auf die gelbe Mappe klicken. Es geht auch mit einem Klick auf die gelbe Mappe unten in der Taskleiste.',
+        ziel: ['desktop:Explorer', 'taskleiste:Explorer'],
+        bis: { ereignis: 'explorer_geoeffnet' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Oh, ein Fenster! Da ist ja ganz schön viel drin. Was ist das alles?',
+        },
+        text: 'Links ist die Seitenleiste. Dort stehen die wichtigsten Fächer: Desktop, Dokumente, Bilder, Musik und ganz unten der Papierkorb. Zeig mal mit der Maus auf die Seitenleiste.',
+        tipp: 'Der schmale Streifen links im Fenster, mit Dokumente, Bilder und Musik.',
+        ziel: ['explorer-seitenleiste'],
+        bis: { ereignis: 'gezeigt', name: 'explorer-seitenleiste' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Rechts im großen Feld siehst du, was im Fach liegt. Gerade sind wir in „Dokumente“: Da liegen ein Brief, eine Einkaufsliste und ein alter Zettel. Zeig auf das große Feld.',
+        tipp: 'Die große helle Fläche rechts, in der die Dateien liegen.',
+        ziel: ['hintergrund'],
+        bis: { ereignis: 'gezeigt', name: 'explorer-inhalt' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Oben steht, wo du gerade bist, wie eine Adresse auf einem Brief. Das ist die Adressleiste. Zeig darauf.',
+        tipp: 'Der lange Streifen oben im Fenster, in dem „Dokumente“ steht.',
+        ziel: ['explorer-adresse'],
+        bis: { ereignis: 'gezeigt', name: 'explorer-adresse' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Und ganz unten steht, wie viele Dinge im Fach liegen. Zeig auf die Zeile ganz unten im Fenster.',
+        tipp: 'Die schmale Zeile am unteren Rand des Fensters, dort steht „3 Elemente“.',
+        ziel: ['explorer-status'],
+        bis: { ereignis: 'gezeigt', name: 'explorer-status' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Jetzt wechseln wir das Fach. Klick links in der Seitenleiste einmal auf „Bilder“.',
+        tipp: 'In der Seitenleiste links steht „Bilder“ mit einem kleinen Landschaftsbild davor. Ein Klick genügt.',
+        ziel: ['seitenleiste:Bilder'],
+        bis: { ort: 'Bilder' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Da sind ja die Fotos vom Sommerfest! Und oben steht jetzt „Bilder“. Aber wie komme ich wieder zurück?',
+        },
+        text: 'Mit dem Pfeil nach links, oben links im Fenster. Er heißt „Zurück“ und bringt dich dahin, wo du vorher warst. Klick einmal darauf.',
+        tipp: 'Der kleine Pfeil nach links, ganz oben links unter dem Fenstertitel.',
+        ziel: ['explorer-zurueck'],
+        bis: { ort: 'Dokumente' },
+      },
+    ],
+    // Kein ziel: Die Tour endet mit dem letzten Schritt.
+    erfolg: [
+      {
+        sprecher: 'ilona',
+        text: 'Prima! Jetzt kennst du den Explorer: links die Fächer, rechts der Inhalt, oben die Adresse. Und mit dem Pfeil geht es zurück.',
+      },
+      {
+        sprecher: 'klaus',
+        text: 'Der Explorer ist ja gar nicht so schlimm. Fast wie mein Aktenschrank zu Hause!',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
+    id: 'ordner-erstellen',
+    kannJetzt: 'Ich kann einen neuen Ordner anlegen und ihm einen Namen geben.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Ein Ordner für die Ausstellung! Da soll auch meine Einladung hinein, die wir neulich geschrieben haben. Aber wo ist die eigentlich hin?',
+    },
+    station: 'Ordner & Dateien',
+    titel: 'Einen Ordner erstellen',
+    beschreibung: 'Du legst bei den Bildern einen neuen Ordner mit dem Namen „Ausstellung“ an.',
+    start: { ort: 'Dokumente', explorerOffen: true, pfade: DATEIEN },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Ja! Ein Ordner ist so eine Mappe: Darin kann man Dinge ordentlich sortieren. Wir machen jetzt einen Ordner für die Ausstellung. Er soll „Ausstellung“ heißen und dort liegen, wo die Fotos sind: bei den Bildern.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Geh zuerst zu den Bildern: Klick links in der Seitenleiste auf „Bilder“.',
+        tipp: 'In der Seitenleiste links steht „Bilder“ mit einem kleinen Landschaftsbild davor.',
+        ziel: ['seitenleiste:Bilder'],
+        bis: { ort: 'Bilder' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Hier liegen die Fotos. Mach einen Rechtsklick auf eine freie, weiße Stelle im Fenster. Rechtsklick heißt: die rechte Maustaste drücken.',
+        tipp: 'Die rechte Maustaste ist die Taste auf der rechten Seite der Maus. Klick damit ins Weiße, nicht auf eine Datei.',
+        ziel: ['hintergrund'],
+        bis: { ereignis: 'kontextmenue_geoeffnet', ziel: 'hintergrund' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Ein Menü ist aufgegangen. Zeig mit der Maus auf „Neu“. Daneben öffnet sich ein zweites Menü. Klick dort auf „Ordner“.',
+        tipp: 'Ist das Menü wieder zu? Kein Problem: Einfach noch mal mit rechts ins Weiße klicken.',
+        ziel: ['menue:neu-ordner', 'menue:neu', 'hintergrund'],
+        bis: { ereignis: 'ordner_erstellt' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Super! Der neue Ordner heißt noch „Neuer Ordner“, der Name ist blau markiert. Tippe jetzt einfach Ausstellung und drück die Enter-Taste.',
+        tipp: 'Steht beim Ordner nicht genau „Ausstellung“? Mach einen Rechtsklick auf den Ordner und klick auf „Umbenennen“. Dann kannst du den Namen neu tippen.',
+        ziel: ['umbenennen-feld', 'menue:umbenennen', 'element:neu', 'element:Neuer Ordner'],
+        bis: { existiert: 'Bilder/Ausstellung', typ: 'folder' },
+      },
+    ],
+    ziel: { existiert: 'Bilder/Ausstellung', typ: 'folder' },
+    erfolg: [
+      {
+        sprecher: 'ilona',
+        text: 'Geschafft! Du hast deinen ersten eigenen Ordner angelegt. Da kommen jetzt die Fotos für die Ausstellung hinein.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
+    id: 'datei-speichern',
+    station: 'Ordner & Dateien',
+    titel: 'Die Einladung speichern',
+    beschreibung: 'Du schreibst die Einladung im Editor und speicherst sie in den Ordner „Ausstellung“.',
+    kannJetzt: 'Ich kann einen Text speichern: mit Namen und im richtigen Ordner.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Moment mal! Auf der Einladung steht ja gar nicht, wann die Ausstellung ist. Kann man eine gespeicherte Datei noch ändern?',
+    },
+    start: { ort: 'Bilder', explorerOffen: false, pfade: [...DATEIEN, 'Bilder/Ausstellung/'] },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Die Einladung war nur im Editor offen. Als der Editor zuging, war sie weg. Damit eine Datei bleibt, muss man sie speichern. Speichern heißt: Die Datei bekommt einen Namen und einen Platz in einem Ordner.',
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Wir schreiben die Einladung noch einmal und speichern sie in unseren Ordner „Ausstellung“.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Öffne den Editor: Startknopf, dann Kachel „Editor“.',
+        tipp: 'Erst der Startknopf unten links, dann die Kachel mit dem Blatt und dem Stift.',
+        ziel: ['startmenue:Editor', 'startknopf'],
+        bis: { ereignis: 'programm_geoeffnet', name: 'Editor' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Klick ins weiße Feld und tippe: Einladung zur Fotoausstellung. Wenn du fertig bist, drück die Enter-Taste.',
+        tipp: 'Ins große weiße Feld klicken und losschreiben. Zum Schluss die Enter-Taste drücken, sie liegt rechts auf der Tastatur.',
+        ziel: ['editor-textfeld'],
+        bis: { ereignis: 'text' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Und wenn ich den Editor jetzt zumache, ist dann wieder alles weg?',
+        },
+        text: 'Ja, darum speichern wir jetzt. Klick oben im Editor auf das Wort „Datei“.',
+        tipp: '„Datei“ steht oben links im Editor-Fenster, gleich unter dem Fenstertitel.',
+        ziel: ['editor-menue:datei'],
+        bis: { ereignis: 'editor_menue_geoeffnet' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Ein Menü ist aufgegangen. Klick auf „Speichern unter …“.',
+        tipp: 'Ist das Menü wieder zu? Einfach noch mal oben auf „Datei“ klicken.',
+        ziel: ['menue:speichern-unter', 'editor-menue:datei'],
+        bis: { ereignis: 'speichern_dialog_geoeffnet' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Huch, noch ein Fenster! Das sieht ja fast aus wie der Explorer.',
+        },
+        text: 'Genau! Hier suchst du aus, wohin die Datei kommt. Links ist wieder die Seitenleiste. Unser Ordner „Ausstellung“ liegt bei den Bildern: Klick links auf „Bilder“.',
+        tipp: 'In der Seitenleiste links im neuen Fenster steht „Bilder“. Ist das Fenster weg? Oben im Editor auf „Datei“ und „Speichern unter …“ klicken.',
+        ziel: ['speichern-seitenleiste:Bilder', 'menue:speichern-unter', 'editor-menue:datei'],
+        bis: { speichernOrt: 'Bilder' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Da ist der Ordner „Ausstellung“. Öffne ihn mit einem Doppelklick.',
+        tipp: 'Zweimal schnell hintereinander auf die gelbe Mappe „Ausstellung“ klicken.',
+        ziel: ['speichern-ordner:Ausstellung', 'speichern-seitenleiste:Bilder', 'menue:speichern-unter', 'editor-menue:datei'],
+        bis: { speichernOrt: 'Bilder/Ausstellung' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Jetzt bekommt die Datei einen Namen. Klick unten ins Feld „Dateiname“, tippe Einladung und klick dann auf „Speichern“.',
+        tipp: 'Das Feld „Dateiname“ ist unten im Fenster. Der Knopf „Speichern“ ist unten rechts. Schon woanders gespeichert? Kein Problem: oben auf „Datei“, „Speichern unter …“, und noch mal.',
+        ziel: ['speichern-name-leer', 'speichern-ok', 'menue:speichern-unter', 'editor-menue:datei'],
+        bis: { ereignis: 'gespeichert', ort: 'Bilder/Ausstellung' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Gespeichert? Ich sehe aber gar nichts Neues.',
+        },
+        text: 'Schau mal oben in den Fenstertitel: Da steht jetzt „Einladung.txt“ statt „Unbenannt“. Und im Explorer können wir nachsehen. Klick unten in der Taskleiste auf die gelbe Mappe.',
+        tipp: 'Die gelbe Mappe unten in der Taskleiste öffnet den Explorer. Ein Doppelklick auf die Mappe auf dem Desktop geht auch.',
+        ziel: ['taskleiste:Explorer', 'desktop:Explorer'],
+        bis: { ereignis: 'explorer_geoeffnet' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Wir sind bei den Bildern. Öffne den Ordner „Ausstellung“ mit einem Doppelklick.',
+        tipp: 'Zweimal schnell hintereinander auf die gelbe Mappe „Ausstellung“ klicken.',
+        ziel: ['element:Ausstellung', 'seitenleiste:Bilder'],
+        bis: { ort: 'Bilder/Ausstellung' },
+      },
+    ],
+    // Kein ziel: Die Lektion endet, wenn man die gespeicherte Datei im Ordner gesehen hat.
+    erfolg: [
+      {
+        sprecher: 'ilona',
+        text: 'Da ist sie: die Einladung, im Ordner „Ausstellung“. Gespeichert ist gespeichert. Sie bleibt da, auch wenn du den Editor zumachst.',
+      },
+      {
+        sprecher: 'klaus',
+        text: 'Meine erste gespeicherte Datei! Die geht jetzt nicht mehr verloren.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
+    id: 'datei-aendern',
+    station: 'Ordner & Dateien',
+    titel: 'Die Einladung ändern',
+    beschreibung: 'Du öffnest die gespeicherte Einladung, schreibst etwas dazu und speicherst noch einmal.',
+    kannJetzt: 'Ich kann eine Datei wieder öffnen, ändern und noch einmal speichern.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Die Einladung ist fertig. Jetzt fehlen noch die Fotos. Zeigst du mir, wie man ein Foto kopiert?',
+    },
+    start: {
+      ort: 'Bilder/Ausstellung',
+      explorerOffen: true,
+      pfade: [...DATEIEN, 'Bilder/Ausstellung/Einladung.txt'],
+      inhalte: { 'Bilder/Ausstellung/Einladung.txt': 'Einladung zur Fotoausstellung\n' },
+      freigeschaltet: ['speicher-rueckfrage'],
+    },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Ja, das geht ganz einfach. Eine gespeicherte Datei kannst du immer wieder öffnen und etwas dazuschreiben. Danach speicherst du sie noch einmal.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Öffne die Einladung: Mach einen Doppelklick auf „Einladung.txt“.',
+        tipp: 'Zweimal schnell hintereinander mit der linken Maustaste auf „Einladung.txt“ klicken.',
+        ziel: ['element:Einladung.txt', 'taskleiste:Explorer'],
+        bis: { ereignis: 'geoeffnet', name: 'Einladung.txt' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Da ist dein Text wieder. Klick unter den Text ins Weiße und tippe: Am Samstag um 15 Uhr. Wenn du fertig bist, drück die Enter-Taste.',
+        tipp: 'Klick ins große weiße Feld, unter „Einladung zur Fotoausstellung“. Dann blinkt dort ein Strich, und du kannst schreiben.',
+        ziel: ['editor-textfeld'],
+        bis: { ereignis: 'text' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Muss ich jetzt wieder den ganzen Weg gehen, mit Ordner und Namen?',
+        },
+        text: 'Nein, die Datei hat ja schon einen Namen und einen Platz. Oben im Titel steht ein Sternchen. Das heißt: noch nicht gespeichert. Klick oben im Editor auf das Wort „Datei“.',
+        tipp: '„Datei“ steht oben links im Editor-Fenster, gleich unter dem Fenstertitel.',
+        ziel: ['editor-menue:datei'],
+        bis: { ereignis: 'editor_menue_geoeffnet' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Diesmal klickst du nur auf „Speichern“. Dann kommt der neue Text in dieselbe Datei, ohne noch ein Fenster.',
+        tipp: '„Speichern“ steht ganz oben im Menü. Ist das Menü wieder zu? Einfach noch mal oben auf „Datei“ klicken.',
+        ziel: ['menue:speichern', 'editor-menue:datei'],
+        bis: { ereignis: 'gespeichert', ort: 'Bilder/Ausstellung' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Das Sternchen ist weg, also ist alles gespeichert! Ach, da fällt mir ein: Der Eintritt ist frei. Das muss auch noch drauf.',
+        },
+        text: 'Klick wieder unter den Text und tippe: Eintritt frei. Dann drück die Enter-Taste.',
+        tipp: 'Klick ins große weiße Feld, unter die letzte Zeile. Dann schreiben und zum Schluss Enter drücken.',
+        ziel: ['editor-textfeld'],
+        bis: { ereignis: 'text' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Diesmal speichern wir nicht selbst. Wir probieren aus, was der Computer dann macht. Klick oben rechts im Editor auf das X.',
+        tipp: 'Das X ist ganz oben rechts am Editor-Fenster. Damit schließt man ein Fenster.',
+        ziel: ['fenster-schliessen:Editor'],
+        bis: { ereignis: 'rueckfrage_geoeffnet' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Huch, was will der Computer denn jetzt von mir?',
+        },
+        text: 'Er passt auf, dass nichts verloren geht. Er fragt, ob er deine Änderungen speichern soll. Ja, das soll er! Klick auf „Speichern“. Bei „Nicht speichern“ wäre der neue Satz weg.',
+        tipp: 'Der blaue Knopf „Speichern“. Ist die Frage wieder zu? Dann klick noch mal auf das X vom Editor.',
+        ziel: ['rueckfrage:speichern', 'fenster-schliessen:Editor'],
+        // Erst fertig, wenn der Editor zu ist – der nächste Schritt öffnet die Datei neu.
+        bis: { editorGespeichertUndZu: true },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Und der neue Satz ist jetzt wirklich drin?',
+        },
+        text: 'Schau nach! Öffne „Einladung.txt“ noch einmal mit einem Doppelklick.',
+        tipp: 'Die Datei liegt im Ordner „Ausstellung“. Zweimal schnell hintereinander darauf klicken.',
+        ziel: ['element:Einladung.txt', 'taskleiste:Explorer'],
+        bis: { ereignis: 'geoeffnet', name: 'Einladung.txt' },
+      },
+    ],
+    // Kein ziel: Die Lektion endet, wenn man die geänderte Datei noch einmal gesehen hat.
+    erfolg: [
+      {
+        sprecher: 'klaus',
+        text: 'Alles da! Jetzt wissen die Leute, wann sie kommen sollen, und dass es nichts kostet.',
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Merk dir: Wenn du etwas geändert hast, klick auf „Datei“ und dann auf „Speichern“. Und wenn der Computer beim Schließen fragt, klick auf „Speichern“.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
+    id: 'datei-kopieren',
+    kannJetzt: 'Ich kann eine Datei kopieren und in einen anderen Ordner einfügen.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Toll! Aber oje, in meinen Dokumenten liegt noch so viel alter Kram. Und ich glaube, ich habe aus Versehen etwas Wichtiges gelöscht …',
+    },
+    station: 'Ordner & Dateien',
+    titel: 'Eine Datei kopieren',
+    beschreibung: 'Du kopierst ein Foto in den Ordner „Ausstellung“.',
+    start: { ort: 'Bilder', explorerOffen: true, pfade: [...DATEIEN, 'Bilder/Ausstellung/Einladung.txt'] },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Beim Kopieren entsteht eine zweite, gleiche Datei. Das Original bleibt, wo es ist, wie beim Kopierer im Büro. Wir kopieren das Foto „Sommerfest“ in deinen neuen Ordner „Ausstellung“.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Mach einen Rechtsklick auf das Bild „Sommerfest.jpg“.',
+        tipp: 'Zeig mit der Maus genau auf das Bild und drück dann die rechte Maustaste.',
+        ziel: ['element:Sommerfest.jpg'],
+        bis: { ereignis: 'kontextmenue_geoeffnet', ziel: 'element', name: 'Sommerfest.jpg' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Oben im Menü sind kleine Symbole. Klick auf „Kopieren“, das sind zwei Blätter übereinander.',
+        tipp: 'Das Menü ist zu? Einfach noch mal mit rechts auf „Sommerfest.jpg“ klicken.',
+        ziel: ['menue:kopieren', 'element:Sommerfest.jpg'],
+        bis: { ereignis: 'kopiert', name: 'Sommerfest.jpg' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Das Bild liegt jetzt in der Zwischenablage, wie auf einem unsichtbaren Notizzettel. Öffne nun den Ordner „Ausstellung“ mit einem Doppelklick.',
+        tipp: 'Doppelklick heißt: zweimal schnell hintereinander mit der linken Maustaste klicken.',
+        ziel: ['element:Ausstellung'],
+        bis: { ort: 'Bilder/Ausstellung' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Hier liegt schon die Einladung. Mach einen Rechtsklick auf eine freie, weiße Stelle daneben und klick auf „Einfügen“.',
+        tipp: 'Achte darauf, dass oben im Fenster „Ausstellung“ steht. Sonst noch mal den Ordner öffnen.',
+        ziel: ['menue:einfuegen', 'hintergrund'],
+        bis: { existiert: 'Bilder/Ausstellung/Sommerfest.jpg' },
+      },
+    ],
+    ziel: { alle: [{ existiert: 'Bilder/Ausstellung/Sommerfest.jpg' }, { existiert: 'Bilder/Sommerfest.jpg' }] },
+    erfolg: [
+      {
+        sprecher: 'ilona',
+        text: 'Prima! Jetzt gibt es das Foto zweimal: im Ordner „Bilder“ und in der „Ausstellung“.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
+    id: 'loeschen-wiederherstellen',
+    kannJetzt: 'Ich kann Dateien löschen und aus dem Papierkorb zurückholen.',
+    station: 'Ordner & Dateien',
+    titel: 'Löschen und zurückholen',
+    beschreibung: 'Du löschst eine Datei und holst eine andere aus dem Papierkorb zurück.',
+    start: {
+      ort: 'Bilder/Ausstellung',
+      explorerOffen: true,
+      pfade: [...DATEIEN, 'Bilder/Ausstellung/Einladung.txt', 'Bilder/Ausstellung/Sommerfest.jpg'],
+      papierkorb: [{ name: 'Geburtstagsliste.txt', herkunft: 'Dokumente' }],
+    },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Heute räumen wir auf. Keine Angst vor dem Löschen: Gelöschte Dateien kommen erst in den Papierkorb, und von dort kann man sie zurückholen.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Der alte Kram liegt bei den Dokumenten. Klick links in der Seitenleiste auf „Dokumente“.',
+        tipp: 'In der Seitenleiste links, gleich unter „Desktop“.',
+        ziel: ['seitenleiste:Dokumente'],
+        bis: { ort: 'Dokumente' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Den „Alten Zettel“ brauchen wir nicht mehr. Mach einen Rechtsklick darauf und klick oben im Menü auf den Mülleimer „Löschen“.',
+        tipp: 'Der Mülleimer ist ganz rechts in der oberen Reihe des Menüs.',
+        ziel: ['menue:loeschen', 'element:Alter Zettel.txt'],
+        bis: { ereignis: 'geloescht', name: 'Alter Zettel.txt' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Huch! Ich habe vorhin aus Versehen meine Geburtstagsliste gelöscht. Ist die jetzt für immer weg?',
+        },
+        text: 'Keine Sorge, die ist im Papierkorb! Klick links in der Leiste auf „Papierkorb“.',
+        tipp: 'Links im Fenster ist eine Liste: Desktop, Dokumente, Bilder … Ganz unten steht der Papierkorb.',
+        ziel: ['seitenleiste:Papierkorb', 'desktop:Papierkorb'],
+        bis: { ort: 'Papierkorb' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Da ist sie ja! Mach einen Rechtsklick auf „Geburtstagsliste.txt“ und klick auf „Wiederherstellen“.',
+        tipp: 'Wiederherstellen heißt: Die Datei geht zurück an ihren alten Platz.',
+        ziel: ['menue:wiederherstellen', 'element:Geburtstagsliste.txt'],
+        bis: { existiert: 'Dokumente/Geburtstagsliste.txt' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Nanu, jetzt ist sie aus dem Papierkorb verschwunden! Wo ist sie denn hin?',
+        },
+        text: 'Wiederherstellen heißt: Die Datei geht genau dorthin zurück, wo sie vor dem Löschen war. Die Geburtstagsliste lag bei den Dokumenten. Klick links in der Seitenleiste auf „Dokumente“ und schau nach.',
+        tipp: 'In der Seitenleiste links steht „Dokumente“, gleich unter „Desktop“.',
+        ziel: ['seitenleiste:Dokumente'],
+        bis: { ort: 'Dokumente' },
+      },
+    ],
+    // Erst fertig, wenn man in Dokumente nachgeschaut hat, wo die Liste gelandet ist.
+    ziel: { alle: [{ existiert: 'Dokumente/Geburtstagsliste.txt' }, { imPapierkorb: 'Alter Zettel.txt' }, { ort: 'Dokumente' }] },
+    erfolg: [
+      {
+        sprecher: 'klaus',
+        text: 'Da ist sie ja, wieder an ihrem alten Platz bei den Dokumenten. Puh, zum Glück! Danke dir!',
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Gut gemacht! Jetzt weißt du: Gelöscht ist nicht gleich weg.',
+      },
+    ],
+  },
+];
