@@ -36,7 +36,8 @@ let state: State = {
   speichern: null,
   rueckfrage: null,
   verworfen: false,
-  selectedId: null,
+  selectedIds: [],
+  zugDaneben: false,
   settings: defaultSettings,
 };
 
@@ -151,7 +152,7 @@ function makeNode(name: string, type: NodeType, parentId: string): FsNode {
 
 export function navigate(folderId: string) {
   const neu = !state.explorer.open;
-  setState({ explorer: { open: true, location: folderId }, selectedId: null, renamingId: null });
+  setState({ explorer: { open: true, location: folderId }, selectedIds: [], renamingId: null });
   if (neu) oeffneFenster('Explorer');
   emit({ type: 'navigiert', ort: pathOf(folderId) });
 }
@@ -172,7 +173,7 @@ export function openExplorer(folderId?: string) {
 export function closeExplorer() {
   const war = state.explorer.open;
   setState({
-    explorer: { ...state.explorer, open: false }, selectedId: null, renamingId: null,
+    explorer: { ...state.explorer, open: false }, selectedIds: [], renamingId: null,
     ...ohneFenster('Explorer'),
   });
   emit({ type: 'explorer_geschlossen' });
@@ -180,25 +181,56 @@ export function closeExplorer() {
 }
 
 export function select(id: string | null) {
-  setState({ selectedId: id });
+  setState({ selectedIds: id ? [id] : [] });
 }
+
+export function selectMany(ids: string[]) {
+  setState({ selectedIds: ids });
+}
+
+export function zugDaneben(ja: boolean) {
+  if (state.zugDaneben !== ja) setState({ zugDaneben: ja });
+}
+
+/** Darf man diese Elemente hier ablegen? Nicht im selben Ordner und nicht in sich selbst. */
+export function kannAblegen(ids: string[], ziel: string): boolean {
+  return !!state.nodes[ziel] && !ids.some((id) => isInside(ziel, id, state)) && ids.some((id) => state.nodes[id]?.parentId !== ziel);
+}
+
+/** Zieht Elemente mit der Maus in einen anderen Ordner (wie in Windows: verschieben, nicht kopieren). */
+export function verschiebe(ids: string[], ziel: string) {
+  if (!kannAblegen(ids, ziel)) return;
+  if (ziel === ROOT.trash) { remove(ids); return; }
+  const nodes = { ...state.nodes };
+  const namen: string[] = [];
+  for (const id of ids) {
+    const n = nodes[id];
+    if (!n || n.parentId === null || n.parentId === ziel) continue;
+    nodes[id] = { ...n, parentId: ziel, name: uniqueName(ziel, n.name, nodes) };
+    namen.push(nodes[id].name);
+  }
+  setState({ nodes, selectedIds: [], zugDaneben: false });
+  namen.forEach((name) => emit({ type: 'verschoben', name, ziel: nodes[ziel].name }));
+}
+
+const liste = (ids: string | string[]) => (Array.isArray(ids) ? ids : [ids]);
 
 /** Legt „Neuer Ordner“ an und startet sofort das Umbenennen (wie in Windows). */
 export function createFolder(parentId: string) {
   const name = uniqueName(parentId, 'Neuer Ordner', state.nodes);
   const node = makeNode(name, 'folder', parentId);
-  setState({ nodes: { ...state.nodes, [node.id]: node }, renamingId: node.id, selectedId: node.id, neuId: node.id });
+  setState({ nodes: { ...state.nodes, [node.id]: node }, renamingId: node.id, selectedIds: [node.id], neuId: node.id });
   emit({ type: 'ordner_erstellt', name });
 }
 
 export function createTextFile(parentId: string) {
   const name = uniqueName(parentId, 'Neues Textdokument.txt', state.nodes);
   const node = makeNode(name, 'file', parentId);
-  setState({ nodes: { ...state.nodes, [node.id]: node }, renamingId: node.id, selectedId: node.id });
+  setState({ nodes: { ...state.nodes, [node.id]: node }, renamingId: node.id, selectedIds: [node.id] });
 }
 
 export function startRename(id: string) {
-  setState({ renamingId: id, selectedId: id });
+  setState({ renamingId: id, selectedIds: [id] });
 }
 
 export function cancelRename() {
@@ -227,18 +259,18 @@ export function rename(id: string, wanted: string) {
   emit({ type: 'umbenannt', alt: node.name, name });
 }
 
-export function copy(id: string) {
-  const n = state.nodes[id];
-  if (!n) return;
-  setState({ clipboard: { mode: 'copy', ids: [id] } });
-  emit({ type: 'kopiert', name: n.name });
+export function copy(wahl: string | string[]) {
+  const ids = liste(wahl).filter((id) => state.nodes[id]);
+  if (!ids.length) return;
+  setState({ clipboard: { mode: 'copy', ids } });
+  ids.forEach((id) => emit({ type: 'kopiert', name: state.nodes[id].name }));
 }
 
-export function cut(id: string) {
-  const n = state.nodes[id];
-  if (!n) return;
-  setState({ clipboard: { mode: 'cut', ids: [id] } });
-  emit({ type: 'ausgeschnitten', name: n.name });
+export function cut(wahl: string | string[]) {
+  const ids = liste(wahl).filter((id) => state.nodes[id]);
+  if (!ids.length) return;
+  setState({ clipboard: { mode: 'cut', ids } });
+  ids.forEach((id) => emit({ type: 'ausgeschnitten', name: state.nodes[id].name }));
 }
 
 function deepCopy(id: string, parentId: string, nodes: Record<string, FsNode>, nameOverride?: string) {
@@ -284,25 +316,35 @@ export function paste(targetId: string): boolean {
 }
 
 /** Verschiebt in den Papierkorb (ohne Rückfrage, wie in Windows 11). */
-export function remove(id: string) {
-  const n = state.nodes[id];
-  if (!n || n.parentId === null || n.parentId === ROOT.trash) return;
-  const name = uniqueName(ROOT.trash, n.name, state.nodes);
-  setState({
-    nodes: { ...state.nodes, [id]: { ...n, parentId: ROOT.trash, deletedFrom: n.parentId!, name } },
-    selectedId: null,
-  });
-  emit({ type: 'geloescht', name: n.name });
+export function remove(wahl: string | string[]) {
+  const nodes = { ...state.nodes };
+  const namen: string[] = [];
+  for (const id of liste(wahl)) {
+    const n = nodes[id];
+    if (!n || n.parentId === null || n.parentId === ROOT.trash) continue;
+    nodes[id] = { ...n, parentId: ROOT.trash, deletedFrom: n.parentId, name: uniqueName(ROOT.trash, n.name, nodes) };
+    namen.push(n.name);
+  }
+  if (!namen.length) return;
+  setState({ nodes, selectedIds: [], zugDaneben: false });
+  namen.forEach((name) => emit({ type: 'geloescht', name }));
 }
 
-export function restore(id: string) {
-  const n = state.nodes[id];
-  if (!n || n.parentId !== ROOT.trash) return;
-  const target = n.deletedFrom && state.nodes[n.deletedFrom] ? n.deletedFrom : ROOT.dokumente;
-  const name = uniqueName(target, n.name, state.nodes);
-  const { deletedFrom: _ignored, ...rest } = n;
-  setState({ nodes: { ...state.nodes, [id]: { ...rest, parentId: target, name } }, selectedId: null });
-  emit({ type: 'wiederhergestellt', name });
+export function restore(wahl: string | string[]) {
+  const nodes = { ...state.nodes };
+  const namen: string[] = [];
+  for (const id of liste(wahl)) {
+    const n = nodes[id];
+    if (!n || n.parentId !== ROOT.trash) continue;
+    const target = n.deletedFrom && nodes[n.deletedFrom] ? n.deletedFrom : ROOT.dokumente;
+    const name = uniqueName(target, n.name, nodes);
+    const { deletedFrom: _ignored, ...rest } = n;
+    nodes[id] = { ...rest, parentId: target, name };
+    namen.push(name);
+  }
+  if (!namen.length) return;
+  setState({ nodes, selectedIds: [] });
+  namen.forEach((name) => emit({ type: 'wiederhergestellt', name }));
 }
 
 /** Endgültig löschen (nur im Papierkorb). */
@@ -313,7 +355,7 @@ export function purge(id: string) {
     delete nodes[nid];
   };
   drop(id);
-  setState({ nodes, selectedId: null });
+  setState({ nodes, selectedIds: [] });
 }
 
 /** Datei/Ordner öffnen (Doppelklick). Ordner → hineinnavigieren, Textdatei mit Inhalt → Editor. */
@@ -373,7 +415,8 @@ export function loadLesson(l: Lektion) {
     speichern: null,
     rueckfrage: null,
     verworfen: false,
-    selectedId: null,
+    selectedIds: [],
+    zugDaneben: false,
     explorer: { open: l.start.explorerOffen, location: loc },
     fenster: l.start.explorerOffen ? { Explorer: { minimiert: false, maximiert: false } } : {},
     fensterStapel: l.start.explorerOffen ? ['Explorer'] : [],

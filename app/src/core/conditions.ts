@@ -47,7 +47,16 @@ export function erfuellt(b: Bedingung, s: State, ev?: TutorEvent): boolean {
     if (f.minimiert) return false;
     return b.zustand === 'sichtbar' || f.maximiert === (b.zustand === 'gross');
   }
-  if ('inAblage' in b) return s.clipboard?.mode === 'copy' && s.nodes[s.clipboard.ids[0]]?.herkunft === b.inAblage;
+  if ('inAblage' in b) return s.clipboard?.mode === 'copy' && s.clipboard.ids.some((id) => s.nodes[id]?.herkunft === b.inAblage);
+  if ('allesMarkiert' in b) {
+    const ort = findByPath(b.allesMarkiert, s)?.id;
+    const drin = Object.values(s.nodes).filter((n) => !!ort && n.parentId === ort);
+    return drin.length > 0 && drin.every((n) => s.selectedIds.includes(n.id));
+  }
+  if ('verschoben' in b) {
+    const ort = findByPath(b.nach, s)?.id;
+    return !!ort && b.verschoben.every((p) => Object.values(s.nodes).some((n) => n.herkunft === p && n.parentId === ort));
+  }
   if ('neuerOrdner' in b) {
     const ort = findByPath(b.neuerOrdner, s)?.id;
     return !!ort && Object.values(s.nodes).some((n) => n.parentId === ort && n.type === 'folder' && !n.herkunft);

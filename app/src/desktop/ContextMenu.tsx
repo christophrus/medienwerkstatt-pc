@@ -77,6 +77,9 @@ export default function ContextMenu({ menu, containerRef, onClose, onAskPurge }:
 
   const inTrash = location === ROOT.trash;
   const node = menu.id ? nodes[menu.id] : undefined;
+  /** Rechtsklick auf eines von mehreren markierten Elementen: Das Menü gilt für alle */
+  const selectedIds = useStore((s) => s.selectedIds);
+  const gemeint = node && selectedIds.includes(node.id) ? selectedIds : node ? [node.id] : [];
 
   // Platz prüfen: am Rand umklappen, nie aus dem Container hinaus.
   useLayoutEffect(() => {
@@ -139,7 +142,7 @@ export default function ContextMenu({ menu, containerRef, onClose, onAskPurge }:
           tutor="menue:wiederherstellen"
           icon={<RestoreIcon />}
           label="Wiederherstellen"
-          onClick={act(() => restore(node.id))}
+          onClick={act(() => restore(gemeint))}
         />
         <Item
           tutor="menue:endgueltig-loeschen"
@@ -177,10 +180,10 @@ export default function ContextMenu({ menu, containerRef, onClose, onAskPurge }:
     body = (
       <>
         <div className="w11-menu-iconrow">
-          {iconBtn('menue:ausschneiden', 'Ausschneiden', <CutIcon size={24} />, () => cut(node.id))}
-          {iconBtn('menue:kopieren', 'Kopieren', <CopyIcon size={24} />, () => copy(node.id))}
+          {iconBtn('menue:ausschneiden', 'Ausschneiden', <CutIcon size={24} />, () => cut(gemeint))}
+          {iconBtn('menue:kopieren', 'Kopieren', <CopyIcon size={24} />, () => copy(gemeint))}
           {iconBtn('menue:umbenennen', 'Umbenennen', <RenameIcon size={24} />, () => startRename(node.id))}
-          {iconBtn('menue:loeschen', 'Löschen', <DeleteIcon size={24} />, () => remove(node.id))}
+          {iconBtn('menue:loeschen', 'Löschen', <DeleteIcon size={24} />, () => remove(gemeint))}
         </div>
         <div className="w11-menu-sep" />
         <Item tutor="menue:oeffnen" icon={<OpenIcon />} label="Öffnen" onClick={act(() => open(node.id))} />

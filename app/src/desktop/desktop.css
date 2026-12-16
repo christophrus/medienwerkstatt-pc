@@ -279,6 +279,18 @@
 .w11-item--selected,
 .w11-item--selected:hover { background: #cce8ff; border-color: #7cc0f7; }
 .w11-item--cut .w11-item-icon { opacity: 0.45; }
+/* Ziehen: Das Ziel leuchtet, das Gezogene hängt am Zeiger */
+.w11-ablage, .w11-item.w11-ablage:hover, .w11-side-item.w11-ablage { background: #a9d5ff; border-color: #2f7fd6; box-shadow: inset 0 0 0 3px #2f7fd6; }
+.w11-rahmen { position: absolute; z-index: 2; pointer-events: none; border: 1px solid #2f7fd6; background: rgba(47, 127, 214, 0.2); }
+.w11-zug { position: fixed; z-index: 1000; pointer-events: none; transform: translate(-32px, -32px); opacity: 0.9; }
+.w11-zug-zahl {
+  position: absolute; left: 20px; top: 20px; min-width: 26px; padding: 2px 6px; border-radius: 4px;
+  background: #2f7fd6; color: #fff; font: 700 16px 'Segoe UI', sans-serif; text-align: center;
+}
+.w11-zug-text {
+  position: absolute; left: 60px; top: 50px; padding: 5px 10px; border: 1px solid #b9c3ce; border-radius: 6px;
+  background: #fff; color: #1b1b1b; font: 16px 'Segoe UI', sans-serif; white-space: nowrap;
+}
 .w11-item-name {
   max-width: 100%;
   font-size: 15.5px;

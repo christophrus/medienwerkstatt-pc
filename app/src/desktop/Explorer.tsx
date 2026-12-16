@@ -1,5 +1,6 @@
 // Explorer-Fenster: Titelleiste, Navigation, Seitenleiste, Symbolansicht.
 import { Fragment, MouseEvent, useEffect, useRef, useState } from 'react';
+import { createPortal } from 'react-dom';
 import {
   cancelRename, childrenOf, emit, navigate, navigateUp, open, rename, select, useStore,
 } from '../core/store';
@@ -12,6 +13,7 @@ import {
   SideIcon, TrashIcon, UpIcon,
 } from './Icons';
 import { useClicks } from './useClicks';
+import { useZiehen } from './useZiehen';
 import WindowFrame from './WindowFrame';
 
 export type MenuOpener = (e: MouseEvent, kind: 'bg' | 'element', id?: string) => void;
@@ -72,11 +74,16 @@ function RenameField({ node }: { node: FsNode }) {
 export default function Explorer({ onMenu }: { onMenu: MenuOpener }) {
   const nodes = useStore((s) => s.nodes);
   const location = useStore((s) => s.explorer.location);
-  const selectedId = useStore((s) => s.selectedId);
+  const selectedIds = useStore((s) => s.selectedIds);
   const renamingId = useStore((s) => s.renamingId);
   const neuId = useStore((s) => s.neuId);
   const clipboard = useStore((s) => s.clipboard);
   const clicked = useClicks();
+  const inhalt = useRef<HTMLDivElement>(null);
+  const { zug, rahmen, elementDown, flaecheDown } = useZiehen(inhalt, location === ROOT.trash);
+  /** Leuchtet, solange man beim Ziehen darüber ist */
+  const ablage = (id: string) => (zug?.ziel === id ? ' w11-ablage' : '');
+  const ausgewaehlt = selectedIds.filter((id) => nodes[id]?.parentId === location).length;
 
   // Eigener Verlauf für Zurück/Vor
   const hist = useRef<{ list: string[]; i: number }>({ list: [location], i: 0 });
@@ -184,7 +191,8 @@ export default function Explorer({ onMenu }: { onMenu: MenuOpener }) {
             <button
               key={id}
               type="button"
-              className={'w11-side-item' + (activeRoot === id ? ' w11-side-item--active' : '')}
+              className={'w11-side-item' + (activeRoot === id ? ' w11-side-item--active' : '') + ablage(id)}
+              data-ablage={id}
               data-tutor={`seitenleiste:${ROOT_NAMES[id]}`}
               onClick={() => navigate(id)}
             >
@@ -195,7 +203,8 @@ export default function Explorer({ onMenu }: { onMenu: MenuOpener }) {
           <div className="w11-side-sep" />
           <button
             type="button"
-            className={'w11-side-item' + (activeRoot === ROOT.trash ? ' w11-side-item--active' : '')}
+            className={'w11-side-item' + (activeRoot === ROOT.trash ? ' w11-side-item--active' : '') + ablage(ROOT.trash)}
+            data-ablage={ROOT.trash}
             data-tutor="seitenleiste:Papierkorb"
             onClick={() => navigate(ROOT.trash)}
           >
@@ -205,7 +214,9 @@ export default function Explorer({ onMenu }: { onMenu: MenuOpener }) {
         </nav>
 
         <div
+          ref={inhalt}
           className="w11-content"
+          onPointerDown={flaecheDown}
           data-tutor="hintergrund"
           onMouseEnter={gezeigt('explorer-inhalt')}
           onClick={() => select(null)}
@@ -218,22 +229,27 @@ export default function Explorer({ onMenu }: { onMenu: MenuOpener }) {
           {items.length === 0 && <div className="w11-empty">Dieser Ordner ist leer.</div>}
           <div className="w11-grid">
             {items.map((n) => {
-              const selected = selectedId === n.id;
+              const selected = rahmen ? rahmen.ids.includes(n.id) : selectedIds.includes(n.id);
               return (
                 <div
                   key={n.id}
                   className={
                     'w11-item' +
                     (selected ? ' w11-item--selected' : '') +
-                    (clipIds.includes(n.id) ? ' w11-item--cut' : '')
+                    (clipIds.includes(n.id) || zug?.ids.includes(n.id) ? ' w11-item--cut' : '') +
+                    ablage(n.id)
                   }
+                  data-id={n.id}
+                  data-ablage={n.type === 'folder' && !inTrash ? n.id : undefined}
+                  onPointerDown={(e) => elementDown(e, n.id)}
+                  onDragStart={(e) => e.preventDefault()}
                   data-tutor={`element:${n.name}`}
                   title={renamingId === n.id ? undefined : n.name}
                   onClick={(e) => clickItem(e, n)}
                   onContextMenu={(e) => {
                     e.preventDefault();
                     e.stopPropagation();
-                    select(n.id);
+                    if (!selectedIds.includes(n.id)) select(n.id);
                     onMenu(e, 'element', n.id);
                   }}
                 >
@@ -248,13 +264,27 @@ export default function Explorer({ onMenu }: { onMenu: MenuOpener }) {
               );
             })}
           </div>
+          {rahmen && <div className="w11-rahmen" style={{ left: rahmen.left, top: rahmen.top, width: rahmen.width, height: rahmen.height }} />}
         </div>
       </div>
 
       <div className="w11-statusbar" data-tutor="explorer-status" onMouseEnter={gezeigt('explorer-status')}>
         {items.length === 1 ? '1 Element' : `${items.length} Elemente`}
-        {selectedId && nodes[selectedId]?.parentId === location ? ' · 1 Element ausgewählt' : ''}
+        {ausgewaehlt > 0 ? ` · ${ausgewaehlt} ${ausgewaehlt === 1 ? 'Element' : 'Elemente'} ausgewählt` : ''}
       </div>
+
+      {zug && nodes[zug.ids[0]] && createPortal(
+        <div className="w11-zug" style={{ left: zug.x, top: zug.y }}>
+          <NodeIcon node={nodes[zug.ids[0]]} size={64} />
+          {zug.ids.length > 1 && <span className="w11-zug-zahl">{zug.ids.length}</span>}
+          {zug.ziel && (
+            <span className="w11-zug-text">
+              {zug.ziel === ROOT.trash ? 'In den Papierkorb' : `Nach „${nodes[zug.ziel]?.name}“ verschieben`}
+            </span>
+          )}
+        </div>,
+        document.body,
+      )}
     </WindowFrame>
   );
 }

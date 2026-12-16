@@ -87,7 +87,10 @@ export interface State {
   verworfen: boolean;
   /** Zuletzt neu angelegtes Element – bleibt Ziel für „Zeig mir, wo“, auch wenn es falsch benannt wurde */
   neuId: string | null;
-  selectedId: string | null;
+  /** Markierte Elemente im Explorer */
+  selectedIds: string[];
+  /** Zuletzt wurde etwas gezogen, aber nicht auf einem Ordner losgelassen */
+  zugDaneben: boolean;
   settings: Settings;
 }
 
@@ -104,6 +107,8 @@ export type TutorEvent =
   | { type: 'kopiert'; name: string }
   | { type: 'ausgeschnitten'; name: string }
   | { type: 'eingefuegt'; name: string }
+  /** Mit der Maus auf einen Ordner gezogen; ziel = Name des Ordners */
+  | { type: 'verschoben'; name: string; ziel: string }
   | { type: 'geloescht'; name: string }
   | { type: 'wiederhergestellt'; name: string }
   | { type: 'navigiert'; ort: string }
@@ -182,6 +187,10 @@ export type Bedingung =
   | { inAblage: string }
   /** In diesem Ordner (Pfad) liegt ein neu angelegter Ordner */
   | { neuerOrdner: string }
+  /** Alles, was in diesem Ordner (Pfad) liegt, ist markiert */
+  | { allesMarkiert: string }
+  /** Diese Dateien (Pfade beim Start) liegen jetzt in diesem Ordner, egal auf welchem Weg */
+  | { verschoben: string[]; nach: string }
   | { alle: Bedingung[] }
   | { eines: Bedingung[] };
 

@@ -3,7 +3,7 @@
 import { editorGeaendert, pathOf, textFertig, vonUrsprung } from '../core/store';
 import { Bedingung, Lektion, ROOT, Schritt, State } from '../core/types';
 
-import { minimiertAbweg } from './fehlt';
+import { minimiertAbweg, umgezogenAbweg } from './fehlt';
 
 export interface Abweg {
   text: string;
@@ -154,6 +154,9 @@ export function umbenennAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null 
       vorrang: true,
     };
   }
+
+  const umgezogen = umgezogenAbweg(datei, s);
+  if (umgezogen) return umgezogen;
 
   // ---------- Ein anderes Element erwischt ----------
   const nr = l.schritte.indexOf(sch);

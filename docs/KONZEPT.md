@@ -63,7 +63,7 @@ Die Werkstatt plant eine **Fotoausstellung vom Sommerfest**. Klaus soll mithelfe
 | 1 „Klaus' Fundkiste“ | Die Maus | Doppelklick, Rechtsklick, Ziehen, Mausrad | Die Fotos sind ausgepackt und sortiert |
 | 2 „Ein Schild für die Ausstellung“ | Die Tastatur | Tasten, eigener Name, Korrigieren, Großbuchstaben | Ein Namensschild mit dem eigenen Namen hängt an der Wand |
 | 3 „Unterwegs in Windows“ | Windows 11 kennenlernen | Desktop, Startmenü, Fenster öffnen/schließen/wechseln | Das Einladungsplakat ist fertig |
-| 4 „Die Fotos kommen an ihren Platz“ | Ordner & Dateien | Explorer kennenlernen, Ordner erstellen, speichern, kopieren, löschen/zurückholen | Die Ausstellung wird eröffnet (Ilona und Klaus jubeln) |
+| 4 „Die Fotos kommen an ihren Platz“ | Ordner & Dateien | Explorer kennenlernen, Ordner erstellen, speichern, kopieren, mit der Maus verschieben, löschen/zurückholen | Die Ausstellung wird eröffnet (Ilona und Klaus jubeln) |
 | später 5 | Medienwerkstatt-Praxis | Fotos vom Handy, USB-Stick, Projektordner | eigene Ausstellung der Teilnehmenden |
 
 ### 4.3 Wie die Quests die Einheiten verbinden
@@ -100,10 +100,10 @@ Die Werkstatt plant eine **Fotoausstellung vom Sommerfest**. Klaus soll mithelfe
 4. *Zwei Fenster:* zwischen zwei Programmen über die Taskleiste wechseln, ein Fenster verschieben.
 
 **Quest 4 – Ordner & Dateien**
-1. *Der Explorer:* öffnen, Seitenleiste, Inhalt, Adressleiste, Statuszeile, Fach wechseln, Zurück-Pfeil · 2. Ordner erstellen · 3. *Die Einladung speichern:* Editor, Datei → Speichern unter, Ordner wählen, Namen geben, im Explorer nachsehen · 4. *Die Einladung ändern:* Datei wieder öffnen, etwas dazuschreiben, Datei → Speichern, Rückfrage „Änderungen speichern?“ beim Schließen · 5. *Eine Datei umbenennen:* zwei Kamerafotos („IMG_4711“) bekommen verständliche Namen · 6. Datei kopieren · 7. Löschen und zurückholen · später: verschieben, Pfade, Suchen
+1. *Der Explorer:* öffnen, Seitenleiste, Inhalt, Adressleiste, Statuszeile, Fach wechseln, Zurück-Pfeil · 2. Ordner erstellen · 3. *Die Einladung speichern:* Editor, Datei → Speichern unter, Ordner wählen, Namen geben, im Explorer nachsehen · 4. *Die Einladung ändern:* Datei wieder öffnen, etwas dazuschreiben, Datei → Speichern, Rückfrage „Änderungen speichern?“ beim Schließen · 5. *Eine Datei umbenennen:* zwei Kamerafotos („IMG_4711“) bekommen verständliche Namen · 6. Datei kopieren · 7. *Ein Foto in einen Ordner ziehen:* mit der Maus verschieben, Unterschied zum Kopieren · 8. *Mehrere Fotos auf einmal:* mit einem Rahmen markieren, zusammen auf „Bilder“ ziehen · 9. Löschen und zurückholen · später: Pfade, Suchen
 
 **Geplant: eigenes Kapitel Tastenkürzel**
-Strg+S, Strg+C, Strg+X, Strg+V usw. Bis dahin leiten alle Lektionen zum Weg über Maus und Menü an; Kürzel kommen in Texten und Menüs nicht vor (sie funktionieren aber schon).
+Strg+S, Strg+C, Strg+X, Strg+V usw., dazu einzelne Dateien mit Strg markieren und beim Ziehen mit Strg kopieren (beides noch nicht eingebaut). Bis dahin leiten alle Lektionen zum Weg über Maus und Menü an; Kürzel kommen in Texten und Menüs nicht vor (sie funktionieren aber schon).
 
 ### 4.5 Der allererste Start
 Wer noch nie an einem PC saß, kann noch kein Profil anlegen (Namen tippen). Das **erste Profil legt eine Betreuer\*in gemeinsam mit der Person an**. Danach geht alles allein.

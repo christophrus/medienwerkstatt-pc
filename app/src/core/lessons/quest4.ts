@@ -14,6 +14,11 @@ const DATEIEN = [
 /** Ab „Eine Datei kopieren“: Die zwei Kamerafotos haben schon ihre neuen Namen. */
 const DATEIEN_BENANNT = [...DATEIEN, 'Bilder/Kuchen.jpg', 'Bilder/Tanz.jpg'];
 
+/** Ab „Mehrere Fotos auf einmal“: Kuchen und Tanz sind in die Ausstellung umgezogen. */
+const AUSSTELLUNG = ['Einladung.txt', 'Sommerfest.jpg', 'Kuchen.jpg', 'Tanz.jpg'].map((n) => `Bilder/Ausstellung/${n}`);
+const KAMERA = ['Blumen.jpg', 'Girlande.jpg', 'Grill.jpg', 'Luftballons.jpg'];
+const KAMERA_FOTOS = KAMERA.map((n) => `Dokumente/Kamera/${n}`);
+
 const START4: Lektion['start'] = { ort: 'Dokumente', explorerOffen: false, pfade: DATEIEN };
 
 export const QUEST4: Lektion[] = [
@@ -460,7 +465,7 @@ export const QUEST4: Lektion[] = [
     kannJetzt: 'Ich kann eine Datei kopieren und in einen anderen Ordner einfügen.',
     ueberleitung: {
       sprecher: 'klaus',
-      text: 'Toll! Aber oje, in meinen Dokumenten liegt noch so viel alter Kram. Und ich glaube, ich habe aus Versehen etwas Wichtiges gelöscht …',
+      text: 'Toll! Aber muss ich dafür jedes Mal ins Menü? Aus der Fundkiste habe ich die Fotos doch einfach mit der Maus gezogen.',
     },
     station: 'Ordner & Dateien',
     titel: 'Eine Datei kopieren',
@@ -517,6 +522,132 @@ export const QUEST4: Lektion[] = [
 
   // ------------------------------------------------------------------
   {
+    id: 'datei-ziehen',
+    station: 'Ordner & Dateien',
+    titel: 'Ein Foto in einen Ordner ziehen',
+    beschreibung: 'Du verschiebst zwei Fotos mit der Maus in den Ordner „Ausstellung“.',
+    kannJetzt: 'Ich kann eine Datei mit der Maus in einen anderen Ordner ziehen.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Das ging ja schnell! Von der Kamera sind noch vier Fotos gekommen. Muss ich die jetzt alle einzeln ziehen?',
+    },
+    start: {
+      ort: 'Bilder',
+      explorerOffen: true,
+      pfade: [...DATEIEN_BENANNT, 'Bilder/Ausstellung/Einladung.txt', 'Bilder/Ausstellung/Sommerfest.jpg'],
+    },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Gut aufgepasst! Im Explorer geht das genauso: Foto anfassen, zum Ordner ziehen, loslassen. Dann liegt es dort. So bringen wir noch zwei Fotos in die Ausstellung.',
+      },
+    ],
+    bleibt: ['Bilder/Ausstellung', 'Bilder/Hund.jpg', 'Bilder/Sommerfest.jpg'],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Zeig auf das Foto „Kuchen.jpg“. Drück die linke Maustaste und halte sie fest. Schieb das Foto auf den Ordner „Ausstellung“. Wird der Ordner blau, lass los.',
+        tipp: 'Die linke Maustaste bleibt die ganze Zeit gedrückt. Erst wenn der Ordner „Ausstellung“ blau leuchtet, lässt du los.',
+        ziel: ['element:Kuchen.jpg'],
+        bis: { verschoben: ['Bilder/Kuchen.jpg'], nach: 'Bilder/Ausstellung' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Schwupp, drin! Das Foto vom Tanzen soll auch noch mit.',
+        },
+        text: 'Dann zieh auch „Tanz.jpg“ auf den Ordner „Ausstellung“. Anfassen, festhalten, hinüberschieben, loslassen.',
+        tipp: 'Zeig auf das Foto „Tanz.jpg“ und halte die linke Maustaste gedrückt, bis der Ordner „Ausstellung“ blau leuchtet.',
+        ziel: ['element:Tanz.jpg'],
+        bis: { verschoben: ['Bilder/Tanz.jpg'], nach: 'Bilder/Ausstellung' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Aber jetzt sind die beiden Fotos hier ja weg! Beim Kopieren ist es doch dageblieben.',
+        },
+        text: 'Stimmt, beim Ziehen zieht ein Foto um. Das heißt: verschieben. Öffne den Ordner „Ausstellung“ mit einem Doppelklick und schau nach.',
+        tipp: 'Zweimal schnell hintereinander auf die gelbe Mappe „Ausstellung“ klicken.',
+        ziel: ['element:Ausstellung', 'seitenleiste:Bilder'],
+        bis: { ort: 'Bilder/Ausstellung' },
+      },
+    ],
+    // Kein ziel: Die Lektion endet, wenn man im Ordner nachgeschaut hat.
+    erfolg: [
+      {
+        sprecher: 'ilona',
+        text: 'Da sind sie! Merk dir: Beim Kopieren gibt es die Datei danach zweimal. Beim Ziehen wandert sie an einen neuen Platz.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
+    id: 'mehrere-ziehen',
+    station: 'Ordner & Dateien',
+    titel: 'Mehrere Fotos auf einmal',
+    beschreibung: 'Du markierst vier Fotos mit einem Rahmen und verschiebst sie zusammen.',
+    kannJetzt: 'Ich kann mehrere Dateien markieren und zusammen verschieben.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Toll! Aber oje, in meinen Dokumenten liegt noch so viel alter Kram. Und ich glaube, ich habe aus Versehen etwas Wichtiges gelöscht …',
+    },
+    start: {
+      ort: 'Dokumente/Kamera',
+      explorerOffen: true,
+      pfade: [...DATEIEN, ...AUSSTELLUNG, ...KAMERA_FOTOS],
+    },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'Nein, das geht auf einmal! Du markierst zuerst alle Fotos, dann werden sie blau. Die neuen Fotos liegen hier im Ordner „Kamera“. Sie sollen zu den anderen Bildern.',
+      },
+    ],
+    bleibt: ['Dokumente/Kamera'],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Zeig im Fenster rechts unten auf eine freie, weiße Stelle. Halte die linke Maustaste gedrückt und zieh schräg nach links oben. Es entsteht ein Rahmen. Sind alle vier Fotos blau, lass los.',
+        tipp: 'Fang im Weißen an, nicht auf einem Foto. Der Rahmen muss jedes Foto berühren. Du kannst es so oft probieren, wie du willst.',
+        ziel: ['hintergrund'],
+        bis: { eines: [{ allesMarkiert: 'Dokumente/Kamera' }, { verschoben: KAMERA_FOTOS, nach: 'Bilder' }] },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: 'Alle vier sind blau! Und wie nehme ich die jetzt mit?',
+        },
+        text: 'Fass einfach eines der blauen Fotos an, die anderen kommen mit. Halte die linke Maustaste gedrückt und zieh sie links auf „Bilder“. Wird „Bilder“ blau, lass los.',
+        tipp: 'Zeig auf ein blaues Foto, drück die linke Maustaste und halte sie fest. Schieb die Maus nach links auf „Bilder“ und lass erst dort los.',
+        ziel: KAMERA.map((n) => `element:${n}`),
+        bis: { verschoben: KAMERA_FOTOS, nach: 'Bilder' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Der Ordner „Kamera“ ist jetzt leer. Klick links auf „Bilder“ und schau, ob alle Fotos angekommen sind.',
+        tipp: 'In der Seitenleiste links steht „Bilder“ mit einem kleinen Landschaftsbild davor.',
+        ziel: ['seitenleiste:Bilder'],
+        bis: { ort: 'Bilder' },
+      },
+    ],
+    // Kein ziel: Die Lektion endet, wenn man bei den Bildern nachgeschaut hat.
+    erfolg: [
+      {
+        sprecher: 'klaus',
+        text: 'Alle vier sind da, mit einem einzigen Handgriff! Das spart mir viel Zeit.',
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Genau: erst markieren, dann ziehen. Markierte Dateien kannst du auch zusammen kopieren oder löschen.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
     id: 'loeschen-wiederherstellen',
     kannJetzt: 'Ich kann Dateien löschen und aus dem Papierkorb zurückholen.',
     station: 'Ordner & Dateien',
@@ -525,7 +656,7 @@ export const QUEST4: Lektion[] = [
     start: {
       ort: 'Bilder/Ausstellung',
       explorerOffen: true,
-      pfade: [...DATEIEN_BENANNT, 'Bilder/Ausstellung/Einladung.txt', 'Bilder/Ausstellung/Sommerfest.jpg'],
+      pfade: [...DATEIEN, ...AUSSTELLUNG, ...KAMERA.map((n) => `Bilder/${n}`), 'Dokumente/Kamera/'],
       papierkorb: [{ name: 'Geburtstagsliste.txt', herkunft: 'Dokumente' }],
     },
     intro: [
@@ -534,7 +665,7 @@ export const QUEST4: Lektion[] = [
         text: 'Heute räumen wir auf. Keine Angst vor dem Löschen: Gelöschte Dateien kommen erst in den Papierkorb, und von dort kann man sie zurückholen.',
       },
     ],
-    bleibt: ['Dokumente/Einkaufsliste.txt', 'Dokumente/Brief an Oma.docx'],
+    bleibt: ['Dokumente/Einkaufsliste.txt', 'Dokumente/Brief an Oma.docx', 'Dokumente/Alter Zettel.txt'],
     schritte: [
       {
         sprecher: 'ilona',

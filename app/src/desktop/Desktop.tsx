@@ -114,21 +114,22 @@ export default function Desktop() {
       if (!s.explorer.open || s.fenster.Explorer?.minimiert || s.renamingId || s.rueckfrage || purgeId) return;
       const loc = s.explorer.location;
       const inTrash = loc === ROOT.trash;
-      const sel = s.selectedId && s.nodes[s.selectedId]?.parentId === loc ? s.selectedId : null;
+      const alle = s.selectedIds.filter((id) => s.nodes[id]?.parentId === loc);
+      const sel = alle.length > 0;
       const ctrl = e.ctrlKey || e.metaKey;
       const key = e.key.toLowerCase();
-      if (e.key === 'F2' && sel && !inTrash) {
+      if (e.key === 'F2' && alle.length === 1 && !inTrash) {
         e.preventDefault();
-        startRename(sel);
+        startRename(alle[0]);
       } else if (e.key === 'Delete' && sel && !inTrash) {
         e.preventDefault();
-        remove(sel);
+        remove(alle);
       } else if (ctrl && key === 'c' && sel && !inTrash) {
         e.preventDefault();
-        copy(sel);
+        copy(alle);
       } else if (ctrl && key === 'x' && sel && !inTrash) {
         e.preventDefault();
-        cut(sel);
+        cut(alle);
       } else if (ctrl && key === 'v' && !inTrash && s.clipboard) {
         e.preventDefault();
         paste(loc);
@@ -151,6 +152,7 @@ export default function Desktop() {
       }}
       className={'w11-desk-icon' + (deskSel === key ? ' w11-desk-icon--selected' : '')}
       data-tutor={`desktop:${label}`}
+      data-ablage={extra === 'papierkorb' ? ROOT.trash : undefined}
       onClick={(e) => {
         e.stopPropagation();
         setDeskSel(key);

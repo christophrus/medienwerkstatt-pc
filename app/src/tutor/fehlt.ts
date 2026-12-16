@@ -47,6 +47,8 @@ function ortAbweg(l: Lektion, s: State): Abweg | null {
     };
 
     if (n.parentId === ROOT.trash) {
+      // Diese Datei soll in dieser Lektion weg
+      if (l.schritte.some(({ bis }) => 'imPapierkorb' in bis && bis.imPapierkorb === name)) continue;
       return mit(`Hoppla, ${w.der} „${n.name}“ liegt jetzt im Papierkorb. Das macht nichts, wir holen ${w.ihn} zurück!`, wegZu(ROOT.trash, s) ?? {
         text: `Mach einen Rechtsklick auf „${n.name}“ und klick auf „Wiederherstellen“.`,
         ziele: ['menue:wiederherstellen', `element:${n.name}`],
@@ -59,6 +61,12 @@ function ortAbweg(l: Lektion, s: State): Abweg | null {
       });
     }
     const hier = s.nodes[n.parentId ?? '']?.name ?? '';
+    if (l.schritte.some(({ bis }) => 'verschoben' in bis) && heimat.parentId === null) {
+      return mit(`Hoppla, ${w.der} „${n.name}“ liegt jetzt bei „${hier}“. ${w.er} soll aber bei „${heimat.name}“ bleiben. ${TROST}`, wegZu(n.parentId!, s) ?? {
+        text: `Zieh ${w.ihn} mit der Maus links auf „${heimat.name}“.`,
+        ziele: [`element:${n.name}`],
+      });
+    }
     const kopf = `Hoppla, ${w.der} „${n.name}“ liegt jetzt bei „${hier}“. ${w.er} soll aber bei „${heimat.name}“ bleiben. ${TROST}`;
     if (s.clipboard?.mode === 'cut' && s.clipboard.ids.includes(n.id)) {
       return mit(kopf, wegZu(heimat.id, s) ?? {
@@ -78,7 +86,7 @@ function ortAbweg(l: Lektion, s: State): Abweg | null {
 function ablageAbweg(sch: Schritt, s: State): Abweg | null {
   if (!sch.ablage) return null;
   const cb = s.clipboard;
-  const n = cb ? s.nodes[cb.ids[0]] : undefined;
+  const n = cb ? s.nodes[cb.ids.find((id) => s.nodes[id]?.herkunft === sch.ablage) ?? cb.ids[0]] : undefined;
   const richtig = n?.herkunft === sch.ablage;
   if (cb?.mode === 'copy' && richtig) return null;
   // Der Schritt „Kopieren“ selbst fängt mit leerer Zwischenablage an
@@ -175,7 +183,80 @@ function neuerOrdnerAbweg(sch: Schritt, s: State): Abweg | null {
   };
 }
 
+/** Ziehen und Markieren: danebengezogen, im falschen Ordner gelandet, nicht alles markiert? */
+function ziehAbweg(sch: Schritt, s: State): Abweg | null {
+  const teile = 'eines' in sch.bis ? sch.bis.eines : [sch.bis];
+  const bis = teile.find((b) => 'verschoben' in b);
+  if (!bis || !('verschoben' in bis)) return null;
+  const markieren = teile.some((b) => 'allesMarkiert' in b);
+  const ziel = findByPath(bis.nach, s);
+  const heimat = findByPath(bis.verschoben[0].split('/').slice(0, -1).join('/'), s);
+  if (!ziel || !heimat) return null;
+  const fotos = Object.values(s.nodes).filter((n) => n.herkunft && bis.verschoben.includes(n.herkunft));
+  const fach = bis.nach.split('/')[0];
+
+  // ---------- Woanders gelandet ----------
+  const weg = fotos.filter((n) => n.parentId !== ziel.id && n.parentId !== heimat.id);
+  if (weg.length) {
+    const ort = weg[0].parentId!;
+    const dort = weg.filter((n) => n.parentId === ort);
+    const viele = dort.length > 1;
+    const wo = ort === ROOT.trash ? 'im Papierkorb' : `bei „${s.nodes[ort].name}“`;
+    const kopf = viele
+      ? `Hoppla, die Fotos liegen jetzt ${wo}. ${TROST}`
+      : `Hoppla, das Foto „${dort[0].name}“ liegt jetzt ${wo}. ${TROST}`;
+    const el = [`element:${dort[0].name}`];
+    const x = wegZu(ort, s) ?? (ort === ROOT.trash
+      ? {
+        text: viele
+          ? 'Zieh im Weißen einen Rahmen um die Fotos. Mach dann einen Rechtsklick auf eines davon und klick auf „Wiederherstellen“.'
+          : 'Mach einen Rechtsklick darauf und klick auf „Wiederherstellen“.',
+        ziele: ['menue:wiederherstellen', ...el],
+      }
+      : {
+        text: viele
+          ? `Zieh im Weißen einen Rahmen um die Fotos. Fass dann eines an und zieh sie zusammen links auf „${fach}“.`
+          : `Zieh es mit der Maus links auf „${fach}“.`,
+        ziele: el,
+      });
+    return { text: `${kopf} ${x.text}`, ziele: x.ziele, vorrang: true };
+  }
+
+  const rest = fotos.filter((n) => n.parentId === heimat.id);
+  if (markieren) {
+    if (s.zugDaneben) {
+      return { text: `Hoppla, du hast ein Foto angefasst. ${TROST} Fang lieber rechts unten im Weißen an. Dann entsteht ein Rahmen.`, ziele: ['hintergrund'] };
+    }
+    if (!s.selectedIds.some((id) => rest.some((n) => n.id === id))) return null;
+    return { text: `Hoppla, noch sind nicht alle Fotos blau. ${TROST} Fang noch mal rechts unten im Weißen an und zieh den Rahmen weiter, bis nach links oben.`, ziele: ['hintergrund'] };
+  }
+  if (bis.verschoben.length > 1 && !rest.every((n) => s.selectedIds.includes(n.id))) {
+    return {
+      text: rest.length > 1
+        ? `Hoppla, hier sind Fotos nicht mehr blau. ${TROST} Zieh noch mal im Weißen einen Rahmen um alle Fotos. Danach zieh sie zusammen links auf „${ziel.name}“.`
+        : `Hoppla, ein Foto ist noch hier. ${TROST} Zieh es auch noch links auf „${ziel.name}“.`,
+      ziele: rest.length > 1 ? ['hintergrund'] : rest.map((n) => `element:${n.name}`),
+    };
+  }
+  if (s.zugDaneben) {
+    return {
+      text: `Hoppla, noch nicht angekommen. ${TROST} Probier es noch mal: Halte die linke Maustaste gedrückt, bis „${ziel.name}“ blau leuchtet. Erst dann loslassen.`,
+      ziele: rest.map((n) => `element:${n.name}`),
+    };
+  }
+  return null;
+}
+
+/** Beim Umbenennen aus Versehen in einen anderen Ordner gezogen */
+export function umgezogenAbweg(n: FsNode, s: State): Abweg | null {
+  const heimat = n.herkunft ? findByPath(n.herkunft.split('/').slice(0, -1).join('/'), s) : undefined;
+  if (!heimat || heimat.parentId !== null || !n.parentId || n.parentId === heimat.id) return null;
+  const w = wort(n);
+  const x = wegZu(n.parentId, s) ?? { text: `Zieh ${w.ihn} mit der Maus links auf „${heimat.name}“.`, ziele: [`element:${n.name}`] };
+  return { text: `Hoppla, ${w.der} „${n.name}“ liegt jetzt bei „${s.nodes[n.parentId].name}“. ${TROST} ${x.text}`, ziele: x.ziele, vorrang: true };
+}
+
 export function fehltAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null {
   if (s.rueckfrage) return null;
-  return ortAbweg(l, s) ?? ablageAbweg(sch, s) ?? fensterAbweg(l, sch, s) ?? neuerOrdnerAbweg(sch, s);
+  return ortAbweg(l, s) ?? ablageAbweg(sch, s) ?? fensterAbweg(l, sch, s) ?? neuerOrdnerAbweg(sch, s) ?? ziehAbweg(sch, s);
 }
