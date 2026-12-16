@@ -14,6 +14,8 @@ export interface FsNode {
   deletedFrom?: string;
   /** Textdatei mit Inhalt: Nur solche Dateien öffnet ein Doppelklick im Editor. */
   inhalt?: string;
+  /** Name beim Start der Lektion, sobald das Element umbenannt wurde. So bleibt erkennbar, welches es war. */
+  urname?: string;
 }
 
 export const ROOT = {
@@ -165,10 +167,15 @@ export type Bedingung =
   | { speichernOrt: string }
   /** Der Editor ist zu, und es ging nichts verloren (nicht mit „Nicht speichern“ geschlossen) */
   | { editorGespeichertUndZu: true }
+  /** Das Namensfeld dieser Datei ist offen, oder sie hat schon einen anderen Namen (Angabe: ursprünglicher Name) */
+  | { wirdUmbenannt: string }
+  /** Die Datei mit diesem ursprünglichen Namen liegt jetzt unter diesem Pfad (Groß und klein ist egal, wie in Windows) */
+  | { umbenannt: string; zu: string }
   | { fortschritt: number }
   /** Programm ist offen (Fenster existiert, egal ob minimiert) */
   | { programmOffen: string }
-  | { alle: Bedingung[] };
+  | { alle: Bedingung[] }
+  | { eines: Bedingung[] };
 
 /** Funktionen, die erst eine Lektion erklären muss, bevor sie benutzbar sind. */
 export type Funktion = 'endgueltig-loeschen' | 'speicher-rueckfrage';

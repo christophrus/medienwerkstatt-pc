@@ -58,7 +58,7 @@ export const QUESTS: Quest[] = [
   },
   {
     id: 'q4', nummer: 4, titel: 'Die Fotos kommen an ihren Platz', station: 'Ordner & Dateien',
-    lektionen: ['explorer-kennenlernen', 'ordner-erstellen', 'datei-speichern', 'datei-aendern', 'datei-kopieren', 'loeschen-wiederherstellen'],
+    lektionen: ['explorer-kennenlernen', 'ordner-erstellen', 'datei-speichern', 'datei-aendern', 'datei-umbenennen', 'datei-kopieren', 'loeschen-wiederherstellen'],
     anfang: [
       { sprecher: 'klaus', text: 'Fast geschafft! Jetzt müssen die Fotos nur noch ordentlich in einen Ordner für die Ausstellung.' },
       { sprecher: 'ilona', text: 'Ordner sind wie Mappen im Regal. Ich zeige dir, wie man sie anlegt und Dateien hineinlegt.' },

@@ -1,7 +1,7 @@
 import { Lektion } from '../types';
 
 // Alle Lektionen der Station spielen im selben Dateisystem: Was eine Lektion anlegt,
-// ist in der nächsten schon da (Ordner „Ausstellung“ in Bilder, dann das kopierte Foto darin).
+// ist in der nächsten schon da (Ordner „Ausstellung“ in Bilder, neue Fotonamen, dann das kopierte Foto darin).
 const DATEIEN = [
   'Dokumente/Einkaufsliste.txt',
   'Dokumente/Brief an Oma.docx',
@@ -10,6 +10,9 @@ const DATEIEN = [
   'Bilder/Hund.jpg',
   'Musik/Lieblingslied.mp3',
 ];
+
+/** Ab „Eine Datei kopieren“: Die zwei Kamerafotos haben schon ihre neuen Namen. */
+const DATEIEN_BENANNT = [...DATEIEN, 'Bilder/Kuchen.jpg', 'Bilder/Tanz.jpg'];
 
 const START4: Lektion['start'] = { ort: 'Dokumente', explorerOffen: false, pfade: DATEIEN };
 
@@ -282,7 +285,7 @@ export const QUEST4: Lektion[] = [
     kannJetzt: 'Ich kann eine Datei wieder öffnen, ändern und noch einmal speichern.',
     ueberleitung: {
       sprecher: 'klaus',
-      text: 'Die Einladung ist fertig. Jetzt fehlen noch die Fotos. Zeigst du mir, wie man ein Foto kopiert?',
+      text: 'Die Einladung ist fertig. Jetzt fehlen noch die Fotos. Zwei habe ich schon von der Kamera geholt. Aber die haben so komische Namen! Was soll denn „IMG_4711“ heißen?',
     },
     start: {
       ort: 'Bilder/Ausstellung',
@@ -387,6 +390,70 @@ export const QUEST4: Lektion[] = [
 
   // ------------------------------------------------------------------
   {
+    id: 'datei-umbenennen',
+    station: 'Ordner & Dateien',
+    titel: 'Eine Datei umbenennen',
+    beschreibung: 'Du gibst zwei Fotos von der Kamera einen Namen, den man versteht.',
+    kannJetzt: 'Ich kann einer Datei einen neuen Namen geben.',
+    ueberleitung: {
+      sprecher: 'klaus',
+      text: 'Jetzt weiß ich, welches Foto welches ist. Zeigst du mir, wie ein Foto in den Ordner „Ausstellung“ kommt?',
+    },
+    start: {
+      ort: 'Bilder',
+      explorerOffen: true,
+      pfade: [...DATEIEN, 'Bilder/Ausstellung/Einladung.txt', 'Bilder/IMG_4711.jpg', 'Bilder/IMG_4712.jpg'],
+    },
+    intro: [
+      {
+        sprecher: 'ilona',
+        text: 'So nennt die Kamera ihre Fotos: Sie zählt einfach durch. Das versteht kein Mensch. Aber du kannst jeder Datei einen neuen Namen geben. Das heißt: umbenennen.',
+      },
+    ],
+    schritte: [
+      {
+        sprecher: 'ilona',
+        text: 'Auf dem Foto „IMG_4711.jpg“ ist der Kuchen vom Sommerfest. Mach einen Rechtsklick auf dieses Foto.',
+        tipp: 'Zeig mit der Maus auf das Foto, unter dem „IMG_4711.jpg“ steht. Drück dann die rechte Maustaste.',
+        ziel: ['element:IMG_4711.jpg'],
+        bis: { eines: [{ ereignis: 'kontextmenue_geoeffnet', ziel: 'element', name: 'IMG_4711.jpg' }, { wirdUmbenannt: 'IMG_4711.jpg' }] },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Das Menü kennst du schon. Klick oben in der Reihe mit den kleinen Symbolen auf „Umbenennen“.',
+        tipp: 'Unter dem Symbol steht „Umbenennen“. Ist das Menü zu? Einfach noch mal mit rechts auf „IMG_4711.jpg“ klicken.',
+        ziel: ['menue:umbenennen', 'element:IMG_4711.jpg'],
+        bis: { wirdUmbenannt: 'IMG_4711.jpg' },
+      },
+      {
+        sprecher: 'ilona',
+        text: 'Der alte Name ist jetzt blau markiert. Tippe einfach Kuchen und drück die Enter-Taste. Das „.jpg“ dahinter bleibt stehen, es bedeutet: Das ist ein Foto.',
+        tipp: 'Du musst den alten Namen nicht löschen. Er verschwindet, sobald du lostippst. Zum Schluss die Enter-Taste drücken.',
+        ziel: ['umbenennen-feld', 'menue:umbenennen', 'element:IMG_4711.jpg'],
+        bis: { umbenannt: 'IMG_4711.jpg', zu: 'Bilder/Kuchen.jpg' },
+      },
+      {
+        sprecher: 'ilona',
+        einwurf: {
+          sprecher: 'klaus',
+          text: '„Kuchen“! Jetzt weiß ich sofort, was drauf ist. Auf dem anderen Foto tanzen alle.',
+        },
+        text: 'Dann soll „IMG_4712.jpg“ ab jetzt Tanz heißen. Das geht genauso: Rechtsklick auf das Foto, „Umbenennen“, Tanz tippen und Enter drücken.',
+        tipp: 'Fang mit einem Rechtsklick auf „IMG_4712.jpg“ an. Klick dann oben im Menü auf „Umbenennen“.',
+        ziel: ['umbenennen-feld', 'menue:umbenennen', 'element:IMG_4712.jpg'],
+        bis: { umbenannt: 'IMG_4712.jpg', zu: 'Bilder/Tanz.jpg' },
+      },
+    ],
+    erfolg: [
+      {
+        sprecher: 'ilona',
+        text: 'Super! Das Foto selbst hat sich nicht verändert, nur sein Name. Mit einem guten Namen findest du deine Dateien später leicht wieder.',
+      },
+    ],
+  },
+
+  // ------------------------------------------------------------------
+  {
     id: 'datei-kopieren',
     kannJetzt: 'Ich kann eine Datei kopieren und in einen anderen Ordner einfügen.',
     ueberleitung: {
@@ -396,7 +463,7 @@ export const QUEST4: Lektion[] = [
     station: 'Ordner & Dateien',
     titel: 'Eine Datei kopieren',
     beschreibung: 'Du kopierst ein Foto in den Ordner „Ausstellung“.',
-    start: { ort: 'Bilder', explorerOffen: true, pfade: [...DATEIEN, 'Bilder/Ausstellung/Einladung.txt'] },
+    start: { ort: 'Bilder', explorerOffen: true, pfade: [...DATEIEN_BENANNT, 'Bilder/Ausstellung/Einladung.txt'] },
     intro: [
       {
         sprecher: 'ilona',
@@ -452,7 +519,7 @@ export const QUEST4: Lektion[] = [
     start: {
       ort: 'Bilder/Ausstellung',
       explorerOffen: true,
-      pfade: [...DATEIEN, 'Bilder/Ausstellung/Einladung.txt', 'Bilder/Ausstellung/Sommerfest.jpg'],
+      pfade: [...DATEIEN_BENANNT, 'Bilder/Ausstellung/Einladung.txt', 'Bilder/Ausstellung/Sommerfest.jpg'],
       papierkorb: [{ name: 'Geburtstagsliste.txt', herkunft: 'Dokumente' }],
     },
     intro: [

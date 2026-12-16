@@ -15,7 +15,7 @@ Prototyp mit komplettem Lernpfad ab null, verbunden durch die Rahmengeschichte �
 - **Quest 1 „Klaus’ Fundkiste“**: Doppelklick, Rechtsklick, Ziehen, Mausrad
 - **Quest 2 „Ein Schild für die Ausstellung“**: Tastatur bis zum eigenen Namen
 - **Quest 3 „Unterwegs in Windows“**: Desktop-Tour, Startmenü, Programme, Fenster
-- **Quest 4 „Die Fotos kommen an ihren Platz“**: Explorer kennenlernen, Ordner erstellen, Text speichern und ändern, kopieren, löschen und zurückholen
+- **Quest 4 „Die Fotos kommen an ihren Platz“**: Explorer kennenlernen, Ordner erstellen, Text speichern und ändern, Datei umbenennen, kopieren, löschen und zurückholen
 
 Dazu: Weg-Übersicht mit „Weitermachen“, Überleitungen zwischen den Aufgaben, Ausstellungswand, Lernpass, Ilona und Klaus mit drei Hilfe-Stufen, Profile (alle Texte duzen), Vorlesen (Browser-Stimme).
 

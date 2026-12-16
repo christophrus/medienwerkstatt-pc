@@ -113,6 +113,11 @@ export function findByPath(path: string, s: State = state): FsNode | undefined {
   return cur;
 }
 
+/** Findet eine Datei nach ihrem Namen beim Start der Lektion, auch wenn sie inzwischen anders heißt. */
+export function vonUrsprung(urname: string, s: State = state): FsNode | undefined {
+  return Object.values(s.nodes).find((n) => (n.urname ?? n.name) === urname);
+}
+
 function isInside(id: string, ancestorId: string, s: State): boolean {
   let cur: string | null = id;
   while (cur) {
@@ -200,16 +205,21 @@ export function cancelRename() {
 
 const INVALID = /[\\/:*?"<>|]/g;
 
-/** Benennt um. Leerer Name → bleibt wie er war. Ungültige Zeichen werden entfernt. */
+/**
+ * Benennt um. Leerer Name → bleibt wie er war. Ungültige Zeichen werden entfernt.
+ * Fehlt bei einer Datei die Endung (z. B. weil alles gelöscht und neu getippt wurde), bleibt die alte.
+ */
 export function rename(id: string, wanted: string) {
   const node = state.nodes[id];
-  const cleaned = wanted.replace(INVALID, '').trim();
+  let cleaned = wanted.replace(INVALID, '').trim().replace(/[. ]+$/, '');
+  const punkt = node?.type === 'file' ? node.name.lastIndexOf('.') : -1;
+  if (cleaned && punkt > 0 && !cleaned.includes('.')) cleaned += node.name.slice(punkt);
   if (!node || !cleaned || cleaned === node.name) {
     setState({ renamingId: null });
     return;
   }
   const name = uniqueName(node.parentId!, cleaned, state.nodes, id);
-  const updated: FsNode = { ...node, name, icon: node.type === 'file' ? iconFor(name) : undefined };
+  const updated: FsNode = { ...node, name, urname: node.urname ?? node.name, icon: node.type === 'file' ? iconFor(name) : undefined };
   setState({ nodes: { ...state.nodes, [id]: updated }, renamingId: null });
   emit({ type: 'umbenannt', alt: node.name, name });
 }
@@ -230,7 +240,7 @@ export function cut(id: string) {
 
 function deepCopy(id: string, parentId: string, nodes: Record<string, FsNode>, nameOverride?: string) {
   const src = nodes[id];
-  const copyNode: FsNode = { ...src, id: newId(), parentId, name: nameOverride ?? src.name, deletedFrom: undefined };
+  const copyNode: FsNode = { ...src, id: newId(), parentId, name: nameOverride ?? src.name, deletedFrom: undefined, urname: undefined };
   nodes[copyNode.id] = copyNode;
   for (const child of Object.values(nodes).filter((n) => n.parentId === id)) {
     deepCopy(child.id, copyNode.id, nodes);

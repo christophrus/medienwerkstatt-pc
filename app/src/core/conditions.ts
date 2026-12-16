@@ -1,5 +1,5 @@
 import { Bedingung, State, TutorEvent, ROOT } from './types';
-import { findByPath, pathOf, programmIstOffen } from './store';
+import { findByPath, pathOf, programmIstOffen, vonUrsprung } from './store';
 
 /**
  * Prüft eine Bedingung. Ereignis-Bedingungen sind nur wahr, wenn das
@@ -7,6 +7,7 @@ import { findByPath, pathOf, programmIstOffen } from './store';
  */
 export function erfuellt(b: Bedingung, s: State, ev?: TutorEvent): boolean {
   if ('alle' in b) return b.alle.every((x) => erfuellt(x, s, ev));
+  if ('eines' in b) return b.eines.some((x) => erfuellt(x, s, ev));
   if ('ereignis' in b) {
     if (!ev || ev.type !== b.ereignis) return false;
     if (b.name !== undefined && (!('name' in ev) || ev.name !== b.name)) return false;
@@ -25,6 +26,14 @@ export function erfuellt(b: Bedingung, s: State, ev?: TutorEvent): boolean {
   if ('ort' in b) return s.explorer.open && pathOf(s.explorer.location, s) === b.ort;
   if ('speichernOrt' in b) return !!s.speichern && pathOf(s.speichern.ort, s) === b.speichernOrt;
   if ('editorGespeichertUndZu' in b) return !programmIstOffen('Editor', s) && !s.verworfen;
+  if ('wirdUmbenannt' in b) {
+    const n = vonUrsprung(b.wirdUmbenannt, s);
+    return !!n && n.parentId !== ROOT.trash && (s.renamingId === n.id || n.name !== b.wirdUmbenannt);
+  }
+  if ('umbenannt' in b) {
+    const n = vonUrsprung(b.umbenannt, s);
+    return !!n && pathOf(n.id, s).toLowerCase() === b.zu.toLowerCase();
+  }
   if ('fortschritt' in b) return !!ev && ev.type === 'spiel_fortschritt' && ev.wert >= b.fortschritt;
   if ('programmOffen' in b) return programmIstOffen(b.programmOffen, s);
   return false;

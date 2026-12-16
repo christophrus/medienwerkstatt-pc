@@ -10,7 +10,7 @@ import { Lektion, ROOT_NAMES, Schritt, Sprecher, TutorEvent } from '../core/type
 import { Profil, markiereErledigt, merkeLetzte } from '../profile/profileStore';
 import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher } from './Figur';
-import { editorAbweg, brauchtEditor } from './abweg';
+import { Abweg, brauchtEditor, editorAbweg, umbenennAbweg } from './abweg';
 import { Hinweis } from './Hinweis';
 import QuestSzene from './QuestSzene';
 import { Figur, beiSprechwechsel, sprich, sprichUndWarte, sprichtGerade, stoppeVorlesen } from './speech';
@@ -50,6 +50,9 @@ const start = (l: Lektion): S => ({
   phase: l.intro.length > 0 ? 'intro' : 'schritt',
   intro: 0, schritt: 0, einwurfGesehen: false, erfolg: 0, questEnde: false, hilfe: 0, gut: false, idle: false,
 });
+
+/** Klicks neben die Übung lassen den Cursor, wo er ist: Sonst ginge z. B. das Namensfeld beim Umbenennen zu. */
+const fokusLassen = (e: { preventDefault: () => void }) => e.preventDefault();
 
 interface Props {
   profil: Profil;
@@ -291,11 +294,12 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   }, [schrittKey]);
   const explorerOrt = useStore((st) => (st.explorer.open ? st.explorer.location : null));
   const knoten = useStore((st) => st.nodes);
+  const namensfeldOffen = useStore((st) => !!st.renamingId);
   const editorOffen = useStore((st) => !!st.fenster.Editor);
   // Als Text, damit React nur bei echten Änderungen neu zeichnet
-  const editorAbwegJson = useStore((st) => {
+  const dateiAbwegJson = useStore((st) => {
     if (s.phase !== 'schritt' || s.gut || !schritt) return '';
-    const a = editorAbweg(lektion, schritt, st);
+    const a = editorAbweg(lektion, schritt, st) ?? umbenennAbweg(lektion, schritt, st);
     return a ? JSON.stringify(a) : '';
   });
   const explorerAbweg = (() => {
@@ -316,8 +320,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     }
     return { text: `${hier} Klick oben links auf den Pfeil nach links. Der bringt dich zurück zu „${heimName}“.`, ziele: ['explorer-zurueck'] };
   })();
-  const abweg: { text: string; ziele: string[] } | null =
-    explorerAbweg ?? (editorAbwegJson ? JSON.parse(editorAbwegJson) : null);
+  const dateiAbweg: Abweg | null = dateiAbwegJson ? JSON.parse(dateiAbwegJson) : null;
+  const abweg: Abweg | null = dateiAbweg?.vorrang ? dateiAbweg : explorerAbweg ?? dateiAbweg;
   const abwegText = abweg && !zeigtEinwurf ? abweg.text : '';
   useEffect(() => {
     if (abwegText && vorlesen) sprich(abwegText, 'ilona');
@@ -351,7 +355,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     else if (onWeiter) modus = autoWeiter ? 'hoeren' : 'knopf';
     else if (s.phase === 'erfolg' && letzterPosten) modus = kette && naechsteId ? 'hoeren' : 'wahl';
   }
-  const geraet = lektion.buehne?.typ === 'spiel' && TASTATUR_SPIELE.includes(lektion.buehne.spiel) ? 'tastatur' : 'maus';
+  const buehneMitTastatur = lektion.buehne?.typ === 'spiel' && TASTATUR_SPIELE.includes(lektion.buehne.spiel);
+  const geraet = buehneMitTastatur || namensfeldOffen ? 'tastatur' : 'maus';
   const knopfName = weiterLabel ?? 'Weiter';
   let dranZeile: ReactNode = null;
   if (modus === 'dran') {
@@ -437,13 +442,13 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       <div className={`pw-desk${modus === 'dran' ? ' pw-desk-dran' : ''}`}>
         {flaeche}
         {gesperrt && (
-          <div className="pw-lock">
+          <div className="pw-lock" onMouseDown={fokusLassen}>
             {sperrText && <div className="pw-lock-text">{sperrText}</div>}
           </div>
         )}
       </div>
 
-      <aside className="pw-panel" onClick={() => { if (s.phase === 'schritt') resetIdle(); }}>
+      <aside className="pw-panel" onMouseDown={fokusLassen} onClick={() => { if (s.phase === 'schritt') resetIdle(); }}>
         <div className="pw-who-fig"><Fernseher figur={figur} breite={150} name /></div>
 
         <div className="pw-bubble" aria-live="polite">

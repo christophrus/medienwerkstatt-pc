@@ -1,9 +1,14 @@
-// Abwege rund um den Editor und „Speichern unter“: Was ist schiefgegangen, und wie geht es zurück?
+// Abwege rund um den Editor, „Speichern unter“ und das Umbenennen: Was ist schiefgegangen, und wie geht es zurück?
 // Die Wege im Explorer (falscher Ordner, Explorer zu) prüft LessonView selbst.
-import { editorGeaendert, pathOf, textFertig } from '../core/store';
-import { Lektion, Schritt, State } from '../core/types';
+import { editorGeaendert, pathOf, textFertig, vonUrsprung } from '../core/store';
+import { Bedingung, Lektion, ROOT, Schritt, State } from '../core/types';
 
-export interface Abweg { text: string; ziele: string[] }
+export interface Abweg {
+  text: string;
+  ziele: string[];
+  /** Gilt auch dann, wenn man gerade im falschen Ordner ist (der Rückweg führt dorthin) */
+  vorrang?: boolean;
+}
 
 const EDITOR_EREIGNISSE = [
   'text', 'editor_menue_geoeffnet', 'speichern_dialog_geoeffnet', 'gespeichert', 'rueckfrage_geoeffnet',
@@ -112,6 +117,79 @@ export function editorAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null {
         ziele: ['editor-textfeld'],
       };
     }
+  }
+  return null;
+}
+
+const ohneEndung = (name: string) => name.replace(/\.[^.]+$/, '');
+
+/** Um welche Datei geht es in diesem Umbenennen-Schritt (ursprünglicher Name)? */
+function umbenennDatei(b: Bedingung): string | null {
+  if ('umbenannt' in b) return b.umbenannt;
+  if ('wirdUmbenannt' in b) return b.wirdUmbenannt;
+  if ('eines' in b) return b.eines.map(umbenennDatei).find((x) => x !== null) ?? null;
+  return null;
+}
+
+/** Umbenennen: Foto gelöscht, falsches Foto erwischt, vertippt oder Namensfeld wieder zu. */
+export function umbenennAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null {
+  const alt = umbenennDatei(sch.bis);
+  const datei = alt ? vonUrsprung(alt, s) : undefined;
+  if (!alt || !datei) return null;
+
+  if (datei.parentId === ROOT.trash) {
+    return {
+      text: `Hoppla, das Foto liegt jetzt im Papierkorb. Das macht nichts, wir holen es zurück! Klick links auf „Papierkorb“. Mach dort einen Rechtsklick auf „${datei.name}“ und klick auf „Wiederherstellen“.`,
+      ziele: ['menue:wiederherstellen', `element:${datei.name}`, 'seitenleiste:Papierkorb', 'desktop:Papierkorb'],
+      vorrang: true,
+    };
+  }
+
+  // ---------- Ein anderes Element erwischt ----------
+  const nr = l.schritte.indexOf(sch);
+  /** Neuer Name, den ein früherer Schritt diesem Element gegeben hat, sonst der ursprüngliche */
+  const richtig = (urname: string) => {
+    for (const { bis } of l.schritte.slice(0, nr)) {
+      if ('umbenannt' in bis && bis.umbenannt === urname) return bis.zu.split('/').pop()!;
+    }
+    return urname;
+  };
+  const falsch = Object.values(s.nodes).find((n) => n.urname && n.id !== datei.id && n.parentId !== ROOT.trash
+    && n.name.toLowerCase() !== richtig(n.urname).toLowerCase()
+    // Ein späteres Foto schon richtig benannt: prima, das ist kein Abweg
+    && !l.schritte.some(({ bis }) => 'umbenannt' in bis && bis.umbenannt === n.urname && pathOf(n.id, s).toLowerCase() === bis.zu.toLowerCase()));
+  if (falsch) {
+    return {
+      text: `Hoppla, das war ein anderes Foto. Es heißt jetzt „${falsch.name}“. Das macht nichts! Mach einen Rechtsklick darauf, klick auf „Umbenennen“, tippe ${ohneEndung(richtig(falsch.urname!))} und drück Enter.`,
+      ziele: s.renamingId === falsch.id ? ['umbenennen-feld'] : ['menue:umbenennen', `element:${falsch.name}`],
+    };
+  }
+  if (s.renamingId === datei.id) return null;
+  const offen = s.renamingId ? s.nodes[s.renamingId] : undefined;
+  if (offen) {
+    return {
+      text: `Hoppla, das ist „${offen.name}“, also etwas anderes. Klick auf eine freie, weiße Stelle, dann behält es seinen Namen. Danach mach einen Rechtsklick auf „${datei.name}“.`,
+      ziele: ['hintergrund'],
+    };
+  }
+
+  if (!('umbenannt' in sch.bis)) return null;
+  const ziele = ['menue:umbenennen', `element:${datei.name}`];
+  const neu = ohneEndung(sch.bis.zu.split('/').pop()!);
+  if (datei.urname && datei.name !== alt) {
+    if (pathOf(datei.id, s).toLowerCase() === sch.bis.zu.toLowerCase()) return null;
+    return {
+      text: `Hoppla, das Foto heißt jetzt „${datei.name}“. Es soll aber „${neu}“ heißen. Das macht nichts! Mach einen Rechtsklick darauf und klick wieder auf „Umbenennen“.`,
+      ziele,
+    };
+  }
+  // Das Namensfeld war schon offen (Schritt davor) und ist ohne neuen Namen zugegangen
+  const davor = l.schritte[nr - 1]?.bis;
+  if (davor && 'wirdUmbenannt' in davor && davor.wirdUmbenannt === alt) {
+    return {
+      text: `Hoppla, das Feld für den Namen ist wieder zu. Das macht nichts! Mach noch mal einen Rechtsklick auf „${datei.name}“ und klick auf „Umbenennen“.`,
+      ziele,
+    };
   }
   return null;
 }
