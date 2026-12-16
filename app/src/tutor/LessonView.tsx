@@ -2,15 +2,16 @@ import { ReactNode, useEffect, useMemo, useRef, useState, useSyncExternalStore }
 import './tutor.css';
 import Desktop from '../desktop/Desktop';
 import { BUEHNEN } from '../buehnen';
-import { getState, loadLesson, onEvent, setSettings, subscribe, useStore } from '../core/store';
+import { findByPath, getState, loadLesson, onEvent, setSettings, subscribe, useStore } from '../core/store';
 import { erfuellt } from '../core/conditions';
 import { fuelle, questFuer } from '../core/quests';
 import { lektion as findeLektion } from '../core/lessons';
-import { Lektion, ROOT_NAMES, Schritt, Sprecher, TutorEvent } from '../core/types';
+import { Lektion, Schritt, Sprecher, TutorEvent } from '../core/types';
 import { Profil, markiereErledigt, merkeLetzte } from '../profile/profileStore';
 import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher } from './Figur';
 import { Abweg, brauchtEditor, editorAbweg, umbenennAbweg } from './abweg';
+import { fehltAbweg, minimiertAbweg } from './fehlt';
 import { Hinweis } from './Hinweis';
 import QuestSzene from './QuestSzene';
 import { Figur, beiSprechwechsel, sprich, sprichUndWarte, sprichtGerade, stoppeVorlesen } from './speech';
@@ -24,6 +25,15 @@ function pruefeOrt(sch: Schritt): boolean {
   const istOrt = (b: Schritt['bis']): boolean =>
     'ort' in b || ('alle' in b && b.alle.some(istOrt));
   return !istOrt(sch.bis);
+}
+
+/** Ordner (Pfad), in dem dieser Schritt im Explorer spielt; null = egal oder Explorer noch nicht gebraucht */
+function heimOrt(l: Lektion, nr: number): string | null {
+  const sch = l.schritte[nr];
+  if (!sch || !pruefeOrt(sch)) return null;
+  const davor = l.schritte.slice(0, nr).map((x) => x.bis);
+  if (!l.start.explorerOffen && !davor.some((b) => 'ereignis' in b && b.ereignis === 'explorer_geoeffnet')) return null;
+  return davor.reduce((ort, b) => ('ort' in b && !('ereignis' in b) ? b.ort : ort), l.start.ort);
 }
 interface S {
   phase: Phase;
@@ -85,6 +95,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const checkRef = useRef<(ev?: TutorEvent) => void>(() => {});
   /** Speicher-Ereignisse aus der kurzen „Gut gemacht!“-Pause; sie zählen schon für den nächsten Schritt. */
   const nachholRef = useRef<TutorEvent[]>([]);
+  /** Höchster Zählerstand der Übung. Wer schneller ist als die Anleitung, muss nichts doppelt machen. */
+  const standRef = useRef(0);
   const autoRef = useRef<(() => void) | null>(null);
   const profilRef = useRef(profil);
   profilRef.current = profil;
@@ -141,6 +153,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       const nachhol = nachholRef.current;
       nachholRef.current = [];
       nachhol.forEach((ev) => checkRef.current(ev));
+      if (standRef.current) checkRef.current({ type: 'spiel_fortschritt', wert: standRef.current });
     }, GUT_MS);
   };
 
@@ -148,6 +161,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     const c = sRef.current;
     if (c.phase !== 'schritt' || stummRef.current) return;
     resetIdle();
+    if (ev?.type === 'spiel_fortschritt') standRef.current = Math.max(standRef.current, ev.wert);
     const st = getState();
     if (lektion.ziel && erfuellt(lektion.ziel, st, ev)) { erfolgreich(); return; }
     if (c.gut) {
@@ -162,6 +176,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const aufbauen = () => {
     stummRef.current = true;
     nachholRef.current = [];
+    standRef.current = 0;
     loadLesson(lektion);
     setSettings({ doppelklickMs: profil.doppelklickMs });
     stummRef.current = false;
@@ -235,7 +250,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       else update({ intro: s.intro + 1 });
     };
   } else if (s.phase === 'schritt' && schritt) {
-    if (schritt.einwurf && !s.einwurfGesehen) {
+    if (schritt.einwurf && !s.einwurfGesehen && !s.gut) {
       zeigtEinwurf = true;
       figur = schritt.einwurf.sprecher;
       text = t(schritt.einwurf.text);
@@ -281,44 +296,41 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const tippText = schritt ? t(schritt.tipp) : '';
 
   // ---------- Abweg: aus Versehen woanders gelandet? ----------
-  // Beginnt ein Schritt im offenen Explorer, merken wir uns den Ordner. Landet man dann woanders
-  // (z. B. aus Versehen in einen Ordner hineingeklickt) oder schließt den Explorer, führt die Begleitung
-  // sofort zurück: Hinweistext, Rahmen und zeigende Hand. Schritte, deren Ziel ein Ortswechsel ist, prüfen das nicht.
-  const schrittKey = `${bau}|${s.phase}|${s.schritt}`;
-  const [heim, setHeim] = useState<{ key: string; ort: string | null }>({ key: '', ort: null });
-  useEffect(() => {
-    const st = getState();
-    const ort = s.phase === 'schritt' && schritt && pruefeOrt(schritt) && st.explorer.open ? st.explorer.location : null;
-    setHeim({ key: schrittKey, ort });
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [schrittKey]);
+  // In welchem Ordner ein Schritt spielt, steht in der Lektion (heimOrt). Ist man woanders (z. B. aus Versehen in einen
+  // Ordner hineingeklickt) oder ist der Explorer zu, führt die Begleitung sofort zurück: Hinweistext, Rahmen und
+  // zeigende Hand. Schritte, deren Ziel ein Ortswechsel ist, prüfen das nicht.
+  const heimPfad = s.phase === 'schritt' ? heimOrt(lektion, s.schritt) : null;
   const explorerOrt = useStore((st) => (st.explorer.open ? st.explorer.location : null));
+  const explorerKlein = useStore((st) => !!st.fenster.Explorer?.minimiert);
   const knoten = useStore((st) => st.nodes);
   const namensfeldOffen = useStore((st) => !!st.renamingId);
   const editorOffen = useStore((st) => !!st.fenster.Editor);
   // Als Text, damit React nur bei echten Änderungen neu zeichnet
   const dateiAbwegJson = useStore((st) => {
     if (s.phase !== 'schritt' || s.gut || !schritt) return '';
-    const a = editorAbweg(lektion, schritt, st) ?? umbenennAbweg(lektion, schritt, st);
+    const a = fehltAbweg(lektion, schritt, st) ?? editorAbweg(lektion, schritt, st) ?? umbenennAbweg(lektion, schritt, st);
     return a ? JSON.stringify(a) : '';
   });
   const explorerAbweg = (() => {
     // Im Editor-Schritt stört der Explorer nicht, solange der Editor offen ist
     if (schritt && brauchtEditor(schritt) && editorOffen) return null;
-    if (heim.key !== schrittKey || !heim.ort || s.phase !== 'schritt' || s.gut) return null;
-    if (explorerOrt === heim.ort) return null;
-    const heimName = knoten[heim.ort]?.name ?? '';
+    const heim = heimPfad && !s.gut ? findByPath(heimPfad) : undefined;
+    if (!heim) return null;
     if (!explorerOrt) {
       return {
         text: 'Hoppla, der Explorer ist zu. Das macht nichts! Klick unten in der Taskleiste auf die gelbe Mappe, dann geht er wieder auf.',
         ziele: ['taskleiste:Explorer', 'desktop:Explorer'],
       };
     }
+    if (explorerKlein) return minimiertAbweg('Explorer');
+    if (explorerOrt === heim.id) return null;
     const hier = `Hoppla, jetzt bist du im Ordner „${knoten[explorerOrt]?.name ?? ''}“ gelandet. Das macht nichts!`;
-    if (ROOT_NAMES[heim.ort]) {
-      return { text: `${hier} Klick links in der Seitenleiste auf „${heimName}“, dann bist du wieder richtig.`, ziele: [`seitenleiste:${heimName}`] };
+    if (heim.parentId && heim.parentId === explorerOrt) {
+      return { text: `${hier} Mach einen Doppelklick auf „${heim.name}“, dann bist du wieder richtig.`, ziele: [`element:${heim.name}`] };
     }
-    return { text: `${hier} Klick oben links auf den Pfeil nach links. Der bringt dich zurück zu „${heimName}“.`, ziele: ['explorer-zurueck'] };
+    const fach = heimPfad!.split('/')[0];
+    const danach = heim.parentId ? `. Danach geht es weiter zu „${heim.name}“.` : ', dann bist du wieder richtig.';
+    return { text: `${hier} Klick links in der Seitenleiste auf „${fach}“${danach}`, ziele: [`seitenleiste:${fach}`] };
   })();
   const dateiAbweg: Abweg | null = dateiAbwegJson ? JSON.parse(dateiAbwegJson) : null;
   const abweg: Abweg | null = dateiAbweg?.vorrang ? dateiAbweg : explorerAbweg ?? dateiAbweg;

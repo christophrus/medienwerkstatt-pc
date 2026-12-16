@@ -145,7 +145,7 @@ export const QUEST4: Lektion[] = [
         text: 'Ein Menü ist aufgegangen. Zeig mit der Maus auf „Neu“. Daneben öffnet sich ein zweites Menü. Klick dort auf „Ordner“.',
         tipp: 'Ist das Menü wieder zu? Kein Problem: Einfach noch mal mit rechts ins Weiße klicken.',
         ziel: ['menue:neu-ordner', 'menue:neu', 'hintergrund'],
-        bis: { ereignis: 'ordner_erstellt' },
+        bis: { neuerOrdner: 'Bilder' },
       },
       {
         sprecher: 'ilona',
@@ -186,13 +186,14 @@ export const QUEST4: Lektion[] = [
         text: 'Wir schreiben die Einladung noch einmal und speichern sie in unseren Ordner „Ausstellung“.',
       },
     ],
+    bleibt: ['Bilder/Ausstellung'],
     schritte: [
       {
         sprecher: 'ilona',
         text: 'Öffne den Editor: Startknopf, dann Kachel „Editor“.',
         tipp: 'Erst der Startknopf unten links, dann die Kachel mit dem Blatt und dem Stift.',
         ziel: ['startmenue:Editor', 'startknopf'],
-        bis: { ereignis: 'programm_geoeffnet', name: 'Editor' },
+        bis: { programmOffen: 'Editor' },
       },
       {
         sprecher: 'ilona',
@@ -242,7 +243,7 @@ export const QUEST4: Lektion[] = [
         text: 'Jetzt bekommt die Datei einen Namen. Klick unten ins Feld „Dateiname“, tippe Einladung und klick dann auf „Speichern“.',
         tipp: 'Das Feld „Dateiname“ ist unten im Fenster. Der Knopf „Speichern“ ist unten rechts. Schon woanders gespeichert? Kein Problem: oben auf „Datei“, „Speichern unter …“, und noch mal.',
         ziel: ['speichern-name-leer', 'speichern-ok', 'menue:speichern-unter', 'editor-menue:datei'],
-        bis: { ereignis: 'gespeichert', ort: 'Bilder/Ausstellung' },
+        bis: { ereignis: 'gespeichert', ort: 'Bilder/Ausstellung', name: 'Einladung.txt' },
       },
       {
         sprecher: 'ilona',
@@ -300,6 +301,7 @@ export const QUEST4: Lektion[] = [
         text: 'Ja, das geht ganz einfach. Eine gespeicherte Datei kannst du immer wieder öffnen und etwas dazuschreiben. Danach speicherst du sie noch einmal.',
       },
     ],
+    bleibt: ['Bilder/Ausstellung', 'Bilder/Ausstellung/Einladung.txt'],
     schritte: [
       {
         sprecher: 'ilona',
@@ -470,6 +472,7 @@ export const QUEST4: Lektion[] = [
         text: 'Beim Kopieren entsteht eine zweite, gleiche Datei. Das Original bleibt, wo es ist, wie beim Kopierer im Büro. Wir kopieren das Foto „Sommerfest“ in deinen neuen Ordner „Ausstellung“.',
       },
     ],
+    bleibt: ['Bilder/Ausstellung', 'Bilder/Sommerfest.jpg'],
     schritte: [
       {
         sprecher: 'ilona',
@@ -483,13 +486,15 @@ export const QUEST4: Lektion[] = [
         text: 'Oben im Menü sind kleine Symbole. Klick auf „Kopieren“, das sind zwei Blätter übereinander.',
         tipp: 'Das Menü ist zu? Einfach noch mal mit rechts auf „Sommerfest.jpg“ klicken.',
         ziel: ['menue:kopieren', 'element:Sommerfest.jpg'],
-        bis: { ereignis: 'kopiert', name: 'Sommerfest.jpg' },
+        ablage: 'Bilder/Sommerfest.jpg',
+        bis: { inAblage: 'Bilder/Sommerfest.jpg' },
       },
       {
         sprecher: 'ilona',
         text: 'Das Bild liegt jetzt in der Zwischenablage, wie auf einem unsichtbaren Notizzettel. Öffne nun den Ordner „Ausstellung“ mit einem Doppelklick.',
         tipp: 'Doppelklick heißt: zweimal schnell hintereinander mit der linken Maustaste klicken.',
-        ziel: ['element:Ausstellung'],
+        ziel: ['element:Ausstellung', 'seitenleiste:Bilder'],
+        ablage: 'Bilder/Sommerfest.jpg',
         bis: { ort: 'Bilder/Ausstellung' },
       },
       {
@@ -497,7 +502,8 @@ export const QUEST4: Lektion[] = [
         text: 'Hier liegt schon die Einladung. Mach einen Rechtsklick auf eine freie, weiße Stelle daneben und klick auf „Einfügen“.',
         tipp: 'Achte darauf, dass oben im Fenster „Ausstellung“ steht. Sonst noch mal den Ordner öffnen.',
         ziel: ['menue:einfuegen', 'hintergrund'],
-        bis: { existiert: 'Bilder/Ausstellung/Sommerfest.jpg' },
+        ablage: 'Bilder/Sommerfest.jpg',
+        bis: { alle: [{ existiert: 'Bilder/Ausstellung/Sommerfest.jpg' }, { existiert: 'Bilder/Sommerfest.jpg' }] },
       },
     ],
     ziel: { alle: [{ existiert: 'Bilder/Ausstellung/Sommerfest.jpg' }, { existiert: 'Bilder/Sommerfest.jpg' }] },
@@ -528,6 +534,7 @@ export const QUEST4: Lektion[] = [
         text: 'Heute räumen wir auf. Keine Angst vor dem Löschen: Gelöschte Dateien kommen erst in den Papierkorb, und von dort kann man sie zurückholen.',
       },
     ],
+    bleibt: ['Dokumente/Einkaufsliste.txt', 'Dokumente/Brief an Oma.docx'],
     schritte: [
       {
         sprecher: 'ilona',
@@ -541,7 +548,7 @@ export const QUEST4: Lektion[] = [
         text: 'Den „Alten Zettel“ brauchen wir nicht mehr. Mach einen Rechtsklick darauf und klick oben im Menü auf den Mülleimer „Löschen“.',
         tipp: 'Der Mülleimer ist ganz rechts in der oberen Reihe des Menüs.',
         ziel: ['menue:loeschen', 'element:Alter Zettel.txt'],
-        bis: { ereignis: 'geloescht', name: 'Alter Zettel.txt' },
+        bis: { imPapierkorb: 'Alter Zettel.txt' },
       },
       {
         sprecher: 'ilona',

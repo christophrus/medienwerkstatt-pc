@@ -108,7 +108,9 @@ export function findByPath(path: string, s: State = state): FsNode | undefined {
   for (const part of parts.slice(1)) {
     if (!cur) return undefined;
     const parentId: string = cur.id;
-    cur = Object.values(s.nodes).find((n) => n.parentId === parentId && n.name === part);
+    const kinder = Object.values(s.nodes).filter((n) => n.parentId === parentId);
+    // Groß und klein ist egal, wie in Windows
+    cur = kinder.find((n) => n.name === part) ?? kinder.find((n) => n.name.toLowerCase() === part.toLowerCase());
   }
   return cur;
 }
@@ -206,13 +208,14 @@ export function cancelRename() {
 const INVALID = /[\\/:*?"<>|]/g;
 
 /**
- * Benennt um. Leerer Name → bleibt wie er war. Ungültige Zeichen werden entfernt.
+ * Benennt um. Leerer Name (oder nur noch die Endung) → bleibt wie er war. Ungültige Zeichen werden entfernt.
  * Fehlt bei einer Datei die Endung (z. B. weil alles gelöscht und neu getippt wurde), bleibt die alte.
  */
 export function rename(id: string, wanted: string) {
   const node = state.nodes[id];
   let cleaned = wanted.replace(INVALID, '').trim().replace(/[. ]+$/, '');
   const punkt = node?.type === 'file' ? node.name.lastIndexOf('.') : -1;
+  if (punkt > 0 && /^\.[^.]*$/.test(cleaned)) cleaned = '';
   if (cleaned && punkt > 0 && !cleaned.includes('.')) cleaned += node.name.slice(punkt);
   if (!node || !cleaned || cleaned === node.name) {
     setState({ renamingId: null });
@@ -240,7 +243,7 @@ export function cut(id: string) {
 
 function deepCopy(id: string, parentId: string, nodes: Record<string, FsNode>, nameOverride?: string) {
   const src = nodes[id];
-  const copyNode: FsNode = { ...src, id: newId(), parentId, name: nameOverride ?? src.name, deletedFrom: undefined, urname: undefined };
+  const copyNode: FsNode = { ...src, id: newId(), parentId, name: nameOverride ?? src.name, deletedFrom: undefined, urname: undefined, herkunft: undefined };
   nodes[copyNode.id] = copyNode;
   for (const child of Object.values(nodes).filter((n) => n.parentId === id)) {
     deepCopy(child.id, copyNode.id, nodes);
@@ -355,6 +358,9 @@ export function loadLesson(l: Lektion) {
     const n = makeNode(t.name, t.name.includes('.') ? 'file' : 'folder', ROOT.trash);
     n.deletedFrom = from;
     nodes[n.id] = n;
+  }
+  for (const n of Object.values(nodes)) {
+    if (n.parentId && n.parentId !== ROOT.trash) nodes[n.id] = { ...n, herkunft: pathOf(n.id, { ...state, nodes }) };
   }
   state = { ...state, nodes };
   const loc = findByPath(l.start.ort)?.id ?? ROOT.dokumente;

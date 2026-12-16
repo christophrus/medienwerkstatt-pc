@@ -16,6 +16,8 @@ export interface FsNode {
   inhalt?: string;
   /** Name beim Start der Lektion, sobald das Element umbenannt wurde. So bleibt erkennbar, welches es war. */
   urname?: string;
+  /** Pfad beim Start der Lektion. Kopien und neu Angelegtes haben keinen. */
+  herkunft?: string;
 }
 
 export const ROOT = {
@@ -174,6 +176,12 @@ export type Bedingung =
   | { fortschritt: number }
   /** Programm ist offen (Fenster existiert, egal ob minimiert) */
   | { programmOffen: string }
+  /** Fenster in diesem Zustand: aktiv = ganz vorn, normal = zu sehen und nicht maximiert */
+  | { fenster: string; zustand: 'aktiv' | 'sichtbar' | 'minimiert' | 'gross' | 'normal' }
+  /** Diese Datei (Pfad beim Start) wurde kopiert und liegt in der Zwischenablage */
+  | { inAblage: string }
+  /** In diesem Ordner (Pfad) liegt ein neu angelegter Ordner */
+  | { neuerOrdner: string }
   | { alle: Bedingung[] }
   | { eines: Bedingung[] };
 
@@ -199,6 +207,12 @@ export interface Schritt {
    * (siehe „Abweg“ in LessonView). true schaltet das für diesen Schritt ab.
    */
   ortEgal?: boolean;
+  /** Diese Programme müssen offen sein (auch minimiert). Sonst führt ein „Hoppla!“ zurück (siehe tutor/fehlt.ts). */
+  fenster?: string[];
+  /** Diese Programme müssen offen und zu sehen sein */
+  sichtbar?: string[];
+  /** Diese Datei (Pfad beim Start) muss kopiert in der Zwischenablage liegen */
+  ablage?: string;
 }
 
 /** Übungsflächen für Quest 0–2 (keine Windows-Optik). Umsetzung in src/buehnen/. */
@@ -254,6 +268,11 @@ export interface Lektion {
   };
   intro: { sprecher: Sprecher; text: Text }[];
   schritte: Schritt[];
+  /**
+   * Dateien und Ordner (Pfade), die während der ganzen Lektion an ihrem Platz bleiben müssen. Äußere Ordner zuerst.
+   * Werden sie gelöscht, umbenannt oder verschoben, führt ein „Hoppla!“ zurück (siehe tutor/fehlt.ts).
+   */
+  bleibt?: string[];
   /**
    * Ist das erfüllt, ist die Lektion sofort fertig (auch wenn Schritte übersprungen wurden).
    * Weglassen, wenn die Lektion erst mit dem letzten Schritt enden soll (z. B. eine Tour).

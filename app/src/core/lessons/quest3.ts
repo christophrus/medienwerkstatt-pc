@@ -121,7 +121,7 @@ export const QUEST3: Lektion[] = [
         text: 'Das ist das Startmenü. Hier sind die Programme als große Kacheln angeheftet. Klick auf die Kachel „Editor“.',
         tipp: 'Die Kachel mit dem Blatt Papier und dem Stift. Darunter steht „Editor“.',
         ziel: ['startmenue:Editor', 'startknopf'],
-        bis: { ereignis: 'programm_geoeffnet', name: 'Editor' },
+        bis: { programmOffen: 'Editor' },
       },
       {
         sprecher: 'ilona',
@@ -132,6 +132,7 @@ export const QUEST3: Lektion[] = [
         text: 'Ja, das ist der Editor. Zum Schließen gibt es oben rechts im Fenster das ✕. Klick darauf. Es geht nichts kaputt, du kannst den Editor jederzeit neu öffnen.',
         tipp: 'Das ✕ ist ganz oben rechts im Fenster, in der Leiste mit dem Namen „Unbenannt – Editor“.',
         ziel: ['fenster-schliessen:Editor'],
+        sichtbar: ['Editor'],
         bis: { ereignis: 'programm_geschlossen', name: 'Editor' },
       },
     ],
@@ -172,7 +173,7 @@ export const QUEST3: Lektion[] = [
         text: 'Öffne den Editor: Klick auf den Startknopf und dann auf die Kachel „Editor“.',
         tipp: 'Erst der Startknopf unten links, dann die Kachel „Editor“ im Startmenü.',
         ziel: ['startmenue:Editor', 'startknopf'],
-        bis: { ereignis: 'programm_geoeffnet', name: 'Editor' },
+        bis: { programmOffen: 'Editor' },
       },
       {
         sprecher: 'ilona',
@@ -183,7 +184,8 @@ export const QUEST3: Lektion[] = [
         text: 'Keine Angst, Klaus, das ist „Minimieren“. Das Fenster wird nur zur Seite gelegt, es bleibt erhalten. Probier es aus: Klick auf den Knopf mit dem Strich.',
         tipp: 'Der Knopf mit dem Strich ist der linke der drei Knöpfe oben rechts im Fenster.',
         ziel: ['fenster-minimieren:Editor'],
-        bis: { ereignis: 'fenster_minimiert', name: 'Editor' },
+        sichtbar: ['Editor'],
+        bis: { fenster: 'Editor', zustand: 'minimiert' },
       },
       {
         sprecher: 'ilona',
@@ -194,31 +196,35 @@ export const QUEST3: Lektion[] = [
         text: 'Genau, es wartet nur dort unten. Der Strich unter dem Symbol zeigt: Das Programm ist noch offen. Klick auf das Editor-Symbol in der Taskleiste, dann kommt das Fenster zurück.',
         tipp: 'Das Symbol mit dem Blatt und dem Stift, unten in der Taskleiste neben dem Startknopf.',
         ziel: ['taskleiste:Editor'],
-        bis: { ereignis: 'fenster_wiederhergestellt', name: 'Editor' },
+        fenster: ['Editor'],
+        bis: { fenster: 'Editor', zustand: 'sichtbar' },
       },
       {
         sprecher: 'ilona',
         text: 'Da ist es wieder, alles noch da! Der mittlere Knopf macht das Fenster ganz groß. Klick darauf.',
         tipp: 'Der mittlere der drei Knöpfe oben rechts, mit dem Quadrat.',
         ziel: ['fenster-maximieren:Editor'],
-        bis: { ereignis: 'fenster_maximiert', name: 'Editor' },
+        sichtbar: ['Editor'],
+        bis: { fenster: 'Editor', zustand: 'gross' },
       },
       {
         sprecher: 'ilona',
         text: 'Jetzt füllt das Fenster den ganzen Bildschirm, praktisch zum Schreiben. Derselbe Knopf bringt es wieder auf normale Größe. Klick noch einmal darauf.',
         tipp: 'Der mittlere Knopf oben rechts. Er zeigt jetzt zwei kleine Quadrate.',
         ziel: ['fenster-maximieren:Editor'],
-        bis: { ereignis: 'fenster_wiederhergestellt', name: 'Editor' },
+        sichtbar: ['Editor'],
+        bis: { fenster: 'Editor', zustand: 'normal' },
       },
       {
         sprecher: 'ilona',
         text: 'Prima! Zum Aufräumen schließen wir den Editor mit dem ✕ ganz rechts wieder.',
         tipp: 'Das ✕ ist der rechte der drei Knöpfe oben rechts.',
         ziel: ['fenster-schliessen:Editor'],
+        sichtbar: ['Editor'],
         bis: { ereignis: 'programm_geschlossen', name: 'Editor' },
       },
     ],
-    ziel: { ereignis: 'programm_geschlossen', name: 'Editor' },
+    // Kein ziel: Ein versehentlicher Klick auf das X soll die Übung nicht beenden.
     erfolg: [
       {
         sprecher: 'klaus',
@@ -255,14 +261,15 @@ export const QUEST3: Lektion[] = [
         text: 'Öffne zuerst den Editor: Startknopf, dann Kachel „Editor“.',
         tipp: 'Erst der Startknopf unten links, dann die Kachel „Editor“.',
         ziel: ['startmenue:Editor', 'startknopf'],
-        bis: { ereignis: 'programm_geoeffnet', name: 'Editor' },
+        bis: { programmOffen: 'Editor' },
       },
       {
         sprecher: 'ilona',
         text: 'Jetzt öffne zusätzlich die „Fotos“. Der Editor muss dafür nicht zu. Startknopf, dann Kachel „Fotos“.',
         tipp: 'Die Kachel mit dem kleinen Landschaftsbild im Startmenü.',
         ziel: ['startmenue:Fotos', 'startknopf'],
-        bis: { ereignis: 'programm_geoeffnet', name: 'Fotos' },
+        // Waren die Fotos schon offen, reicht es, sie nach vorn zu holen.
+        bis: { fenster: 'Fotos', zustand: 'aktiv' },
       },
       {
         sprecher: 'ilona',
@@ -273,14 +280,16 @@ export const QUEST3: Lektion[] = [
         text: 'Der Editor ist nicht weg, er liegt nur hinter den Fotos. In der Taskleiste sind beide Programme zu sehen. Klick unten auf das Editor-Symbol, dann kommt er nach vorn.',
         tipp: 'Das Symbol mit dem Blatt und dem Stift in der Taskleiste.',
         ziel: ['taskleiste:Editor'],
-        bis: { ereignis: 'fenster_aktiviert', name: 'Editor' },
+        fenster: ['Editor', 'Fotos'],
+        bis: { alle: [{ fenster: 'Editor', zustand: 'aktiv' }, { programmOffen: 'Fotos' }] },
       },
       {
         sprecher: 'ilona',
         text: 'So wechselt man zwischen Programmen. Jetzt geht es zurück zu den Fotos: Klick in der Taskleiste auf das Fotos-Symbol.',
         tipp: 'Das kleine Landschaftsbild in der Taskleiste.',
         ziel: ['taskleiste:Fotos'],
-        bis: { ereignis: 'fenster_aktiviert', name: 'Fotos' },
+        fenster: ['Fotos', 'Editor'],
+        bis: { alle: [{ fenster: 'Fotos', zustand: 'aktiv' }, { programmOffen: 'Editor' }] },
       },
       {
         sprecher: 'ilona',
@@ -291,6 +300,7 @@ export const QUEST3: Lektion[] = [
         text: 'Ja! Fass das Fenster oben an der Titelleiste an, das ist der Streifen mit dem Namen. Halte die linke Maustaste gedrückt, schiebe die Maus ein Stück und lass dann los.',
         tipp: 'Auf den Namen oben im Fenster zeigen, Maustaste drücken und gedrückt lassen, Maus bewegen, loslassen. Wie beim Ziehen aus Quest 1.',
         ziel: ['titelleiste:Fotos', 'titelleiste:Editor'],
+        sichtbar: ['Fotos'],
         bis: { ereignis: 'fenster_verschoben' },
       },
       {
@@ -301,7 +311,7 @@ export const QUEST3: Lektion[] = [
         bis: { ereignis: 'text' },
       },
     ],
-    ziel: { ereignis: 'text' },
+    // Kein ziel: Wer schon früher etwas tippt, soll trotzdem noch das Wechseln üben.
     erfolg: [
       {
         sprecher: 'klaus',

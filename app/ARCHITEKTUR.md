@@ -60,7 +60,16 @@ Format siehe `Lektion` in `src/core/types.ts`. Ein Schritt ist geschafft, wenn `
 
 **Freischalten:** Funktionen, die noch keine Lektion erklärt hat, stehen ausgegraut im Menü (Typ `Funktion` in `types.ts`, derzeit `endgueltig-loeschen` und `speicher-rueckfrage`; ohne letztere schließt der Editor ohne Rückfrage). Eine Lektion schaltet sie mit `start.freigeschaltet: ['endgueltig-loeschen']` frei; der Store hält das in `state.freigeschaltet`.
 
-**Abweg:** Beginnt ein Schritt bei offenem Explorer, merkt sich `LessonView` den Ordner. Ist der Explorer danach woanders oder zu, zeigt das Panel „Hoppla!“ mit dem Rückweg und `Hinweis` zeigt mit der Hand darauf (Seitenleiste bei Hauptordnern, sonst `explorer-zurueck`; bei geschlossenem Explorer die Taskleiste). Ausgenommen sind Schritte, deren `bis` eine `ort`-Bedingung enthält, und Schritte mit `ortEgal: true`.
+**Abweg:** In welchem Ordner ein Schritt spielt, ergibt sich aus der Lektion (`heimOrt` in `LessonView`: letzter früherer Schritt mit `ort`, sonst `start.ort`). Ist der Explorer woanders, minimiert oder zu, zeigt das Panel „Hoppla!“ mit dem Rückweg und `Hinweis` zeigt mit der Hand darauf. Ausgenommen sind Schritte, deren `bis` eine `ort`-Bedingung enthält, Schritte mit `ortEgal: true` und Schritte, bevor die Lektion den Explorer geöffnet hat.
+
+**Ist noch alles da?** `src/tutor/fehlt.ts` prüft das für alle Desktop-Lektionen gemeinsam. Eine Lektion gibt nur an, was sie braucht:
+- `Lektion.bleibt: ['Bilder/Ausstellung', …]`: Dateien und Ordner, die nicht gelöscht, umbenannt oder verschoben sein dürfen (äußere Ordner zuerst). Welche gemeint sind, bleibt über `FsNode.herkunft` (Pfad beim Start) erkennbar.
+- `Schritt.ablage: 'Bilder/Sommerfest.jpg'`: muss kopiert (nicht ausgeschnitten) in der Zwischenablage liegen.
+- `Schritt.fenster` / `Schritt.sichtbar: ['Editor']`: Programme müssen offen bzw. offen und zu sehen sein.
+
+Fehlt etwas, nennt das „Hoppla!“ immer nur den nächsten Handgriff. Beim Anlegen eines Ordners (`{ neuerOrdner }`, `{ existiert, typ: 'folder' }`) wird ohne weitere Angaben geprüft.
+
+**Bedingungen:** Wo es geht, Zustände statt Ereignisse nehmen (`{ programmOffen }`, `{ fenster, zustand }`, `{ inAblage }`, `{ neuerOrdner }`, `{ existiert }`). Ereignisse aus der kurzen „Gut gemacht!“-Pause gehen sonst verloren. Den Zählerstand der Übungen (`fortschritt`) merkt sich `LessonView`. Ein `ziel` beendet die Lektion sofort, deshalb nur setzen, wenn es nicht aus Versehen erreichbar ist.
 
 Für Schritte, die den Editor brauchen, prüft `src/tutor/abweg.ts` zusätzlich: Editor zu, Fenster „Speichern unter“ zu oder am falschen Ort, Datei im falschen Ordner gespeichert, nichts mehr zu speichern. Der Zielordner kommt aus `bis` (`{ speichernOrt }` oder `{ ereignis: 'gespeichert', ort }`). Beim Schritt mit `{ editorGespeichertUndZu: true }` führen alle Umwege (auch „Nicht speichern“, `state.verworfen`) zurück zum X und zur Rückfrage, damit der Editor danach sicher zu ist. Beim Umbenennen (`{ wirdUmbenannt }`, `{ umbenannt, zu }`) fängt `umbenennAbweg` ab: vertippt, Namensfeld zu, anderes Foto erwischt, Foto gelöscht. Welche Datei gemeint ist, bleibt über `FsNode.urname` auch nach dem Umbenennen erkennbar. `{ eines: [...] }` ist erfüllt, sobald eine der Bedingungen zutrifft.
 

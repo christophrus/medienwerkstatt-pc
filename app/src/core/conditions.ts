@@ -1,5 +1,8 @@
 import { Bedingung, State, TutorEvent, ROOT } from './types';
-import { findByPath, pathOf, programmIstOffen, vonUrsprung } from './store';
+import { aktivesFenster, findByPath, pathOf, programmIstOffen, vonUrsprung } from './store';
+
+/** Groß und klein ist egal, wie in Windows */
+const gleich = (a: string | undefined, b: string) => a?.toLowerCase() === b.toLowerCase();
 
 /**
  * Prüft eine Bedingung. Ereignis-Bedingungen sind nur wahr, wenn das
@@ -10,9 +13,9 @@ export function erfuellt(b: Bedingung, s: State, ev?: TutorEvent): boolean {
   if ('eines' in b) return b.eines.some((x) => erfuellt(x, s, ev));
   if ('ereignis' in b) {
     if (!ev || ev.type !== b.ereignis) return false;
-    if (b.name !== undefined && (!('name' in ev) || ev.name !== b.name)) return false;
+    if (b.name !== undefined && (!('name' in ev) || !gleich(ev.name, b.name))) return false;
     if (b.ziel !== undefined && (!('ziel' in ev) || ev.ziel !== b.ziel)) return false;
-    if (b.ort !== undefined && (!('ort' in ev) || ev.ort !== b.ort)) return false;
+    if (b.ort !== undefined && (!('ort' in ev) || !gleich(ev.ort, b.ort))) return false;
     return true;
   }
   if ('existiert' in b) {
@@ -21,10 +24,10 @@ export function erfuellt(b: Bedingung, s: State, ev?: TutorEvent): boolean {
   }
   if ('fehlt' in b) return !findByPath(b.fehlt, s);
   if ('imPapierkorb' in b) {
-    return Object.values(s.nodes).some((n) => n.parentId === ROOT.trash && n.name === b.imPapierkorb);
+    return Object.values(s.nodes).some((n) => n.parentId === ROOT.trash && (n.name === b.imPapierkorb || n.urname === b.imPapierkorb));
   }
-  if ('ort' in b) return s.explorer.open && pathOf(s.explorer.location, s) === b.ort;
-  if ('speichernOrt' in b) return !!s.speichern && pathOf(s.speichern.ort, s) === b.speichernOrt;
+  if ('ort' in b) return s.explorer.open && gleich(pathOf(s.explorer.location, s), b.ort);
+  if ('speichernOrt' in b) return !!s.speichern && gleich(pathOf(s.speichern.ort, s), b.speichernOrt);
   if ('editorGespeichertUndZu' in b) return !programmIstOffen('Editor', s) && !s.verworfen;
   if ('wirdUmbenannt' in b) {
     const n = vonUrsprung(b.wirdUmbenannt, s);
@@ -36,5 +39,18 @@ export function erfuellt(b: Bedingung, s: State, ev?: TutorEvent): boolean {
   }
   if ('fortschritt' in b) return !!ev && ev.type === 'spiel_fortschritt' && ev.wert >= b.fortschritt;
   if ('programmOffen' in b) return programmIstOffen(b.programmOffen, s);
+  if ('zustand' in b) {
+    const f = s.fenster[b.fenster];
+    if (!f) return false;
+    if (b.zustand === 'minimiert') return f.minimiert;
+    if (b.zustand === 'aktiv') return aktivesFenster(s) === b.fenster;
+    if (f.minimiert) return false;
+    return b.zustand === 'sichtbar' || f.maximiert === (b.zustand === 'gross');
+  }
+  if ('inAblage' in b) return s.clipboard?.mode === 'copy' && s.nodes[s.clipboard.ids[0]]?.herkunft === b.inAblage;
+  if ('neuerOrdner' in b) {
+    const ort = findByPath(b.neuerOrdner, s)?.id;
+    return !!ort && Object.values(s.nodes).some((n) => n.parentId === ort && n.type === 'folder' && !n.herkunft);
+  }
   return false;
 }

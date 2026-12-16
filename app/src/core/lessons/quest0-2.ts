@@ -222,7 +222,7 @@ export const QUEST1: Lektion[] = [
       schritt(
         'Schieb die Maus zur passenden Kiste. Dort lässt du die Taste los. Passt das Foto nicht, fliegt es einfach zurück.',
         'Eine Blume gehört in die Kiste „Blumen“, ein Tier in die Kiste „Tiere“. Halte die Taste die ganze Zeit gedrückt, bis du an der Kiste bist.',
-        { ereignis: 'abgelegt' }, ['kiste:blumen', 'kiste:tiere'],
+        { fortschritt: 1 }, ['kiste:blumen', 'kiste:tiere'],
         sag('klaus', 'Mein Hund ist wieder zurückgeflogen. Ach so, der gehört ja zu den Tieren! Nicht schlimm.')),
       schritt(
         'Das hat geklappt! Sortiere jetzt alle sechs Fotos in die Kisten.',

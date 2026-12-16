@@ -7,6 +7,24 @@ function istZeichen(e: KeyboardEvent) {
   return e.key.length === 1;
 }
 
+const UMLAUT = /[äöüß]/;
+const SONDER: Record<string, string> = { ł: 'l', ø: 'o', đ: 'd', ı: 'i', '’': "'", '–': '-' };
+
+/** Buchstabe ohne Akzent (é → e): So lässt sich jeder Name auf einer deutschen Tastatur tippen. */
+function grundzeichen(c: string): string {
+  const k = c.toLowerCase();
+  if (UMLAUT.test(k)) return k;
+  return SONDER[k] ?? k.normalize('NFD').charAt(0);
+}
+
+/** Tasten, die auf der kleinen Bildtastatur nicht zu sehen sind */
+function wegweiser(c: string): string {
+  if (/\d/.test(c)) return 'Die Zahlen stehen auf deiner Tastatur ganz oben, über den Buchstaben.';
+  if (c === '-') return 'Den kleinen Strich findest du unten rechts, neben dem Punkt.';
+  if (c === '.') return 'Den Punkt findest du unten rechts, zwischen Komma und Strich.';
+  return '';
+}
+
 // ======================================================================
 // Q2 · Tasten: Gedrückte Taste erscheint riesig. Erst 5 verschiedene Tasten frei
 // ausprobieren, danach gezielt A, Leertaste, Enter.
@@ -83,7 +101,8 @@ export function Tasten(_props: BuehnenProps) {
 // ======================================================================
 
 function namenAufbereiten(name: string): string {
-  let n = name.trim().replace(/\s+/g, ' ');
+  // Nur Zeichen, die man einzeln tippen kann (kein Emoji, keine fremde Schrift)
+  let n = [...name.normalize('NFC')].filter((c) => /[a-zäöüß0-9 .-]/.test(grundzeichen(c))).join('').trim().replace(/\s+/g, ' ');
   if (!n) n = 'Klaus';
   if (n.length > 14) n = n.split(' ')[0].slice(0, 14);
   return n;
@@ -101,12 +120,13 @@ export function Name({ name }: BuehnenProps) {
     l.down(e);
     if (!istZeichen(e) || ref.current.length >= ziel.length) return;
     const soll = ziel[ref.current.length];
-    if (e.key.toLowerCase() !== soll.toLowerCase()) {
+    if (grundzeichen(e.key) !== grundzeichen(soll)) {
       setWackel((w) => w + 1);
       return;
     }
-    if (e.key !== soll && soll !== soll.toLowerCase()) setHinweisKlein(true);
-    ref.current += e.key;
+    const klein = e.key === e.key.toLowerCase() && soll !== soll.toLowerCase();
+    if (klein) setHinweisKlein(true);
+    ref.current += klein ? soll.toLowerCase() : e.key.toLowerCase() === soll.toLowerCase() ? e.key : soll;
     setGetippt(ref.current);
     emit({ type: 'text', text: ref.current });
     emit({ type: 'spiel_fortschritt', wert: Math.ceil((ref.current.length / ziel.length) * 100) });
@@ -137,6 +157,7 @@ export function Name({ name }: BuehnenProps) {
             {'Such diesen Buchstaben:'} <b>{naechster === ' ' ? 'Leertaste' : naechster}</b>
           </div>
         )}
+        {naechster && wegweiser(grundzeichen(naechster)) && <div className="bn-leise">{wegweiser(grundzeichen(naechster))}</div>}
         {fertig && <div className="bn-suche">✨ {'Das ist dein Name!'}</div>}
         {hinweisKlein && (
           <div className="bn-leise">
@@ -144,7 +165,7 @@ export function Name({ name }: BuehnenProps) {
           </div>
         )}
       </div>
-      <Bildtastatur markiert={naechster ? [tastenId(naechster)] : []} licht={l.licht} shift={l.shift} />
+      <Bildtastatur markiert={naechster ? [tastenId(grundzeichen(naechster))] : []} licht={l.licht} shift={l.shift} />
     </Buehne>
   );
 }
@@ -195,7 +216,8 @@ export function Radiergummi(_props: BuehnenProps) {
     l.down(e);
     const cur = ref.current;
     if (e.key === 'Backspace') {
-      if (cur.length) setze(cur.slice(0, -1));
+      // Nur die orangen Buchstaben gehen weg. Sonst löscht eine gehaltene Taste das ganze Wort.
+      if (cur.length > gemeinsam(cur, G2)) setze(cur.slice(0, -1));
       setHinweis(false);
       return;
     }
@@ -263,7 +285,7 @@ export function Grossschreiben({ name }: BuehnenProps) {
   const [gross, setGross] = useState<string[]>([]);
   const [schild, setSchild] = useState('');
   const [haengt, setHaengt] = useState(false);
-  const [hinweis, setHinweis] = useState<'umschalt' | 'anfang' | null>(null);
+  const [hinweis, setHinweis] = useState<'umschalt' | 'anfang' | 'fest' | null>(null);
   const grossRef = useRef<string[]>([]);
   const schildRef = useRef('');
   const wert3 = useRef(false);
@@ -274,6 +296,9 @@ export function Grossschreiben({ name }: BuehnenProps) {
   useTastatur((e) => {
     l.down(e);
     if (hangRef.current) return;
+    // Mit der Feststelltaste ist alles umgedreht: Erst ausschalten, vorher zählt kein Buchstabe.
+    if (istZeichen(e) && e.key !== ' ' && e.getModifierState('CapsLock')) { setHinweis('fest'); return; }
+    setHinweis((h) => (h === 'fest' ? null : h));
     if (grossRef.current.length < 2) {
       if (!istZeichen(e)) return;
       if (istGross(e.key)) {
@@ -356,6 +381,11 @@ export function Grossschreiben({ name }: BuehnenProps) {
               </div>
             )}
           </>
+        )}
+        {hinweis === 'fest' && (
+          <div className="bn-leise">
+            {'Die Feststelltaste ist an. Sie liegt ganz links auf der Tastatur, über der Umschalt-Taste. Drück sie einmal, dann ist sie wieder aus.'}
+          </div>
         )}
         {ueben && hinweis === 'umschalt' && (
           <div className="bn-leise">

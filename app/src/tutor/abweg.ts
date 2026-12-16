@@ -3,6 +3,8 @@
 import { editorGeaendert, pathOf, textFertig, vonUrsprung } from '../core/store';
 import { Bedingung, Lektion, ROOT, Schritt, State } from '../core/types';
 
+import { minimiertAbweg } from './fehlt';
+
 export interface Abweg {
   text: string;
   ziele: string[];
@@ -54,6 +56,7 @@ export function editorAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null {
   /** Datei, um die es in der Lektion geht (wenn sie schon gespeichert ist) */
   const datei = Object.keys(l.start.inhalte ?? {})[0]?.split('/').pop();
 
+  if (s.fenster.Editor?.minimiert && !s.rueckfrage) return minimiertAbweg('Editor');
   if ('editorGespeichertUndZu' in bis) return schliessAbweg(datei ?? '', s);
 
   if (!s.fenster.Editor) {
@@ -75,7 +78,7 @@ export function editorAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null {
     const teile = ziel.split('/');
     if (s.speichern) {
       const hier = pathOf(s.speichern.ort, s);
-      if (hier === ziel) return null;
+      if (hier.toLowerCase() === ziel.toLowerCase()) return null;
       const name = s.nodes[s.speichern.ort]?.name ?? '';
       if (ziel.startsWith(`${hier}/`)) {
         // Schon auf dem richtigen Weg. Beim Ordner-Schritt sagt das der Schritttext selbst.
@@ -95,9 +98,16 @@ export function editorAbweg(l: Lektion, sch: Schritt, s: State): Abweg | null {
     }
     const n = s.editor.dateiId ? s.nodes[s.editor.dateiId] : undefined;
     const platz = n?.parentId ? pathOf(n.parentId, s) : null;
-    if (n && platz !== null && platz !== ziel) {
+    if (n && platz !== null && platz.toLowerCase() !== ziel.toLowerCase()) {
       return {
         text: `Hoppla, „${n.name}“ liegt jetzt bei „${platz.split('/').pop()}“. Sie soll aber in den Ordner „${teile[teile.length - 1]}“. Das macht nichts! Klick oben im Editor auf „Datei“ und dann auf „Speichern unter …“.`,
+        ziele: DATEI_MENUE,
+      };
+    }
+    const soll = 'name' in bis ? bis.name : undefined;
+    if (n && soll && n.name.toLowerCase() !== soll.toLowerCase()) {
+      return {
+        text: `Hoppla, die Datei heißt jetzt „${n.name}“. Sie soll aber „${ohneEndung(soll)}“ heißen. Das macht nichts! Klick oben im Editor auf „Datei“ und dann auf „Speichern unter …“.`,
         ziele: DATEI_MENUE,
       };
     }
