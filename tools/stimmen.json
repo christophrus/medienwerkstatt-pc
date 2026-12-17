@@ -1,0 +1,22 @@
+{
+  "modell": "eleven_multilingual_v2",
+  "format": "mp3_44100_64",
+  "figuren": {
+    "ilona": { "stimme": "XrExE9yKIg1WjnnlVkGX", "einstellungen": { "stability": 0.6, "similarity_boost": 0.8, "style": 0, "use_speaker_boost": true, "speed": 0.92 } },
+    "klaus": { "stimme": "bIHbv24MWmeRgasZH58o", "einstellungen": { "stability": 0.5, "similarity_boost": 0.8, "style": 0, "use_speaker_boost": true, "speed": 0.95 } }
+  },
+  "ohneName": [
+    ["Hallo {name}!", "Hallo!"],
+    ["{name} hilft uns dabei.", "Und du hilfst uns dabei."]
+  ],
+  "proben": {
+    "ilona": {
+      "text": "Prima, der Zeiger bewegt sich! Fahr jetzt im ganzen Raum herum. Wo der Zeiger war, wird es hell.",
+      "stimmen": { "Matilda": "XrExE9yKIg1WjnnlVkGX", "Lily": "pFZP5JQG7iQjIQuC4Bku", "Jessica": "cgSgspJ2msm6clMCkdW9" }
+    },
+    "klaus": {
+      "text": "Ich traue mich kaum, die Maus anzufassen. Muss ich da fest drücken?",
+      "stimmen": { "Will": "bIHbv24MWmeRgasZH58o", "Bill": "pqHfZKP75CvOlQylNhV4", "Eric": "cjVigY5qzO86Huf0OWal" }
+    }
+  }
+}

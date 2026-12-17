@@ -1,3 +1,4 @@
+import { HAT_AUFNAHMEN } from '../tutor/aufnahmen';
 import { useRef, useState } from 'react';
 import './profile.css';
 import {
@@ -78,7 +79,7 @@ export function ProfilWahl({ onWahl, onNeu }: { onWahl: (p: Profil) => void; onN
           />
           <p className="pw-hint" role="status">{meldung || 'Du hast schon ein Profil auf einem anderen Computer? Hier kannst du es holen.'}</p>
         </div>
-        <p className="pw-footer">PC-Werkstatt · Prototyp</p>
+        <p className="pw-footer">PC-Werkstatt · Prototyp{HAT_AUFNAHMEN && ' · Stimmen: elevenlabs.io'}</p>
       </div>
     </div>
   );

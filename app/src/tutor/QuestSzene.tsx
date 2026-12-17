@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Quest } from '../core/types';
-import { fuelle } from '../core/quests';
+import { feierText, fuelle } from '../core/quests';
 import { Profil } from '../profile/profileStore';
+import { setzeProfilName } from './aufnahmen';
 import { VollbildKnopf } from '../profile/Vollbild';
 import { Fernseher, FIGUR_NAME } from './Figur';
 import { Figur, sprich, sprichUndWarte, stoppeVorlesen } from './speech';
@@ -28,13 +29,14 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
   const feier = hatFeier && i >= texte.length;
   const letzter = i >= texte.length - 1 && !hatFeier;
   const vorlesen = profil.sprache || auto;
+  setzeProfilName(profil.name);
   const fertigRef = useRef(onFertig);
   fertigRef.current = onFertig;
 
   const eintrag = texte[Math.min(i, texte.length - 1)];
   const sprecher: Figur = eintrag?.sprecher ?? 'ilona';
   const text = feier
-    ? `${'Geschafft! Ein neues Stück für die Ausstellung:'} ${quest.belohnung.titel} – ${quest.belohnung.beschreibung}`
+    ? feierText(quest)
     : eintrag ? fuelle(eintrag.text, profil.name) : '';
 
   const weiter = () => {

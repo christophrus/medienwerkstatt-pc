@@ -1,3 +1,4 @@
+import { HAT_AUFNAHMEN } from './aufnahmen';
 import { useState } from 'react';
 import './tutor.css';
 import { QUESTS, fuelle } from '../core/quests';
@@ -142,7 +143,7 @@ export default function Uebersicht({ profil, onLektion, onFrei, onWand, onWechse
           <button className="pw-btn pw-sec" onClick={onWand}>{'Dein Lernpass'}</button>
         </div>
 
-        <p className="pw-footer">PC-Werkstatt · Prototyp</p>
+        <p className="pw-footer">PC-Werkstatt · Prototyp{HAT_AUFNAHMEN && ' · Stimmen: elevenlabs.io'}</p>
       </div>
       {einst && <Einstellungen profil={profil} onClose={() => setEinst(false)} onGeloescht={onWechseln} />}
     </div>

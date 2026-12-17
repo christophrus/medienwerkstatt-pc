@@ -236,7 +236,8 @@ ziel:
 **Auslieferung:** Als **Web-App ohne Installation und ohne Admin-Rechte**: ein Ordner mit `index.html`, der per Doppelklick im Browser startet (oder vom USB-Stick). Kein Server nötig. **Vollbild:** Browser erlauben es erst nach einem Klick, deshalb schaltet die App beim Anklicken des Profils um (pro Profil in den Einstellungen abschaltbar). „Vollbild verlassen“ ist auf jeder Seite zu sehen, Esc geht auch. Einen Kiosk-Modus ohne sichtbaren Ausgang gibt es bewusst nicht.
 
 **Sprachausgabe (Stimmen von Ilona und Klaus):** Computerstimmen über **ElevenLabs** (kostenloser Tarif). Die App läuft offline und ohne Server, deshalb werden die Stimmen **nicht live** in der App erzeugt, sondern **vorab**:
-- Ein Skript (`tools/`) liest alle Texte der mitgelieferten Lektionen, erzeugt pro Text eine MP3-Datei mit der Stimme der sprechenden Figur und legt sie in die App. Jeder Text braucht nur eine Stimme, weil die Rollen fest sind (Ilona erklärt, Klaus lernt mit). Ilona und Klaus bekommen je eine feste, passende Stimme.
+- **Stand:** Quest 0 ist testweise vertont (Ilona: „Matilda“, Klaus: „Will“; 40 Texte, 3.555 Zeichen, rund 2.850 Credits). Alles andere liest die Browser-Stimme. Bibliotheks-Stimmen lassen sich im kostenlosen Tarif nicht per Schnittstelle nutzen, nur die Standardstimmen.
+- Ein Skript (`tools/vertonen.mjs`) liest alle Texte der mitgelieferten Lektionen, erzeugt pro Text eine MP3-Datei mit der Stimme der sprechenden Figur und legt sie in die App. Jeder Text braucht nur eine Stimme, weil die Rollen fest sind (Ilona erklärt, Klaus lernt mit). Ilona und Klaus bekommen je eine feste, passende Stimme.
 - Der API-Schlüssel liegt nur auf dem Entwickler-Rechner (`.env`, nicht im Git) und **nie** auf den Werkstatt-PCs.
 - Jede Audiodatei wird anhand von Text + Stimme wiedererkannt; nur **neue oder geänderte** Texte verbrauchen Guthaben.
 - **Lektionen aus dem Betreuer-Editor** haben zunächst keine fertigen Aufnahmen. Dafür liest die **Browser-Stimme** vor (Web Speech API; unter Windows 11 sind deutsche Stimmen offline vorhanden). Exportierte Lektionen können später durch das Skript nachvertont und als Update eingespielt werden.
@@ -288,5 +289,5 @@ ziel:
 - Stimmen: Computerstimmen über ElevenLabs (kostenloser Tarif), vorab erzeugt; Browser-Stimme als Ersatz
 
 **Noch offen:**
-- Welche ElevenLabs-Stimmen passen zu Ilona und Klaus? (Probe-Aufnahmen mit 2–3 Kandidaten je Figur in der Werkstatt anhören)
+- Kommen die Stimmen „Matilda“ (Ilona) und „Will“ (Klaus) in der Werkstatt gut an? (Quest 0 gemeinsam anhören, bevor der Rest vertont wird)
 - Gilt die Nutzung in der Werkstatt als „nicht-kommerziell“ im Sinne der ElevenLabs-Bedingungen? (sonst einmalig einen bezahlten Monat nutzen)

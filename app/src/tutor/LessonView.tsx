@@ -5,6 +5,8 @@ import { BUEHNEN } from '../buehnen';
 import { findByPath, getState, loadLesson, onEvent, setSettings, subscribe, useStore } from '../core/store';
 import { erfuellt } from '../core/conditions';
 import { fuelle, questFuer } from '../core/quests';
+import { GUT_GEMACHT } from '../core/sprechtexte';
+import { setzeProfilName } from './aufnahmen';
 import { lektion as findeLektion } from '../core/lessons';
 import { Lektion, Schritt, Sprecher, TutorEvent } from '../core/types';
 import { Profil, markiereErledigt, merkeLetzte } from '../profile/profileStore';
@@ -100,6 +102,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const autoRef = useRef<(() => void) | null>(null);
   const profilRef = useRef(profil);
   profilRef.current = profil;
+  setzeProfilName(profil.name);
   const quest = questFuer(lektion.id);
   const warFertig = useRef(quest ? questFertig(quest, profil.erledigt) : true);
   const ohneKlick = !!lektion.ohneKlick;
@@ -258,7 +261,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       onWeiter = () => { update({ einwurfGesehen: true }); resetIdle(); };
     } else {
       figur = schritt.sprecher;
-      text = s.gut ? 'Gut gemacht!' : t(schritt.text);
+      text = s.gut ? GUT_GEMACHT : t(schritt.text);
     }
   } else if (s.phase === 'erfolg' && aktuell) {
     if (aktuell.art === 'szene') {
@@ -512,7 +515,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
             <button className="pw-btn pw-sec pw-klein" onClick={vonVorn}>Noch mal üben</button>
           )}
           {vorlesen && text && (
-            <button className="pw-btn pw-sec pw-klein" onClick={() => sprich(s.hilfe >= 1 && s.phase === 'schritt' && !zeigtEinwurf ? `${text} ${tippText}` : text, figur)}>Noch mal vorlesen</button>
+            <button className="pw-btn pw-sec pw-klein" onClick={() => sprich(s.hilfe >= 1 && s.phase === 'schritt' && !zeigtEinwurf ? [text, tippText] : text, figur)}>Noch mal vorlesen</button>
           )}
           {s.phase !== 'erfolg' && <button className="pw-btn pw-sec pw-klein" onClick={vonVorn}>Von vorn anfangen</button>}
           {!(s.phase === 'erfolg' && letzterPosten) && (

@@ -1,0 +1,39 @@
+// Alle Texte, die in einer Station vorgelesen werden, mit Figur. Grundlage für tools/vertonen.mjs.
+import { Quest, Sprecher } from './types';
+import { QUESTS, feierText } from './quests';
+import { LEKTIONEN } from './lessons';
+
+export const GUT_GEMACHT = 'Gut gemacht!';
+
+export interface Sprechtext { figur: Sprecher; text: string }
+
+export function sprechtexte(questId: string): Sprechtext[] {
+  const quest = QUESTS.find((q) => q.id === questId);
+  if (!quest) throw new Error(`Station ${questId} gibt es nicht`);
+  const alle: Sprechtext[] = [];
+  const dazu = (figur: Sprecher, text: string) => {
+    if (!alle.some((x) => x.figur === figur && x.text === text)) alle.push({ figur, text });
+  };
+  const sag = (x: { sprecher: Sprecher; text: string }) => dazu(x.sprecher, x.text);
+
+  quest.anfang.forEach(sag);
+  for (const id of quest.lektionen) {
+    const l = LEKTIONEN.find((x) => x.id === id);
+    if (!l) continue;
+    l.intro.forEach(sag);
+    for (const s of l.schritte) {
+      if (s.einwurf) sag(s.einwurf);
+      sag(s);
+      dazu('ilona', s.tipp);
+      dazu(s.sprecher, GUT_GEMACHT);
+    }
+    l.erfolg.forEach(sag);
+    if (l.ueberleitung) sag(l.ueberleitung);
+  }
+  quest.ende.forEach(sag);
+  dazu(feierSprecher(quest), feierText(quest));
+  return alle;
+}
+
+/** Die Feier spricht, wer zuletzt dran war. */
+const feierSprecher = (q: Quest): Sprecher => q.ende[q.ende.length - 1]?.sprecher ?? 'ilona';

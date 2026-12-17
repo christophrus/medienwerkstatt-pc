@@ -88,6 +88,11 @@ export function folgeLektion(id: string): string | undefined {
   return i >= 0 ? alle[i + 1] : undefined;
 }
 
+/** Was bei der Feier am Ende der Station gesprochen wird */
+export function feierText(q: Quest): string {
+  return `Geschafft! Ein neues Stück für die Ausstellung: ${q.belohnung.titel} – ${q.belohnung.beschreibung}`;
+}
+
 /** Text mit Platzhaltern füllen. */
 export function fuelle(text: string, name: string): string {
   return text.replace(/\{name\}/g, name);

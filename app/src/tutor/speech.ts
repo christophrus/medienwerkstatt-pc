@@ -1,5 +1,6 @@
-// Vorlesen. Alles läuft über sprich(); später durch vorab erzeugte MP3-Dateien
-// (ElevenLabs) austauschbar: nur diese zwei Funktionen ersetzen.
+// Vorlesen. Alles läuft über sprich(): Gibt es eine fertige Aufnahme (aufnahmen.ts), wird sie abgespielt,
+// sonst spricht die Computerstimme des Browsers.
+import { findeAufnahmen } from './aufnahmen';
 
 export type Figur = 'ilona' | 'klaus';
 
@@ -72,8 +73,11 @@ export function beiSprechwechsel(f: () => void): () => void {
 
 /** Direkt nach cancel() verschluckt Chrome manchmal den nächsten Satz. Darum merken, wann zuletzt abgebrochen wurde. */
 let letzterAbbruch = -Infinity;
+/** Die Aufnahme, die gerade läuft */
+let ton: HTMLAudioElement | null = null;
 const ABBRUCH_PAUSE_MS = 200;
 function abbrechen() {
+  if (ton) { ton.onended = null; ton.onerror = null; ton.onplaying = null; ton.pause(); ton = null; }
   if (!istSprachausgabeMoeglich()) return;
   if (speechSynthesis.speaking || speechSynthesis.pending || speechSynthesis.paused) {
     protokoll('cancel', `speaking=${speechSynthesis.speaking} pending=${speechSynthesis.pending} paused=${speechSynthesis.paused}`);
@@ -112,22 +116,61 @@ let beobachter = 0;
 
 /**
  * Liest einen Text mit der Stimme der Figur vor. Bricht vorherige Ausgabe ab.
+ * Mehrere Texte (Liste) werden nacheinander gesprochen.
  * `onEnde(echt)` kommt genau einmal: `echt` = es wurde wirklich gesprochen (false: Browser hat nie angefangen).
  */
-export function sprich(text: string, figur: Figur, onEnde?: (echt: boolean) => void) {
+export function sprich(eingabe: string | string[], figur: Figur, onEnde?: (echt: boolean) => void) {
+  const teile = (Array.isArray(eingabe) ? eingabe : [eingabe]).filter(Boolean);
+  const text = teile.join(' ');
   token++;
   const mein = token;
   protokoll(`gewünscht (${figur})`, text.slice(0, 40));
   clearInterval(beobachter);
-  if (!istSprachausgabeMoeglich() || !text) return;
+  clearTimeout(sicherheit);
+  const quellen = findeAufnahmen(teile, figur);
+  if ((!quellen && !istSprachausgabeMoeglich()) || !text) return;
   abbrechen();
   setzeSpricht(true);
+  if (quellen) {
+    spieleAb(quellen, text, onEnde, mein, () => {
+      if (istSprachausgabeMoeglich()) nachDenStimmen(() => { if (mein === token) sprichJetzt(text, figur, onEnde, mein); });
+      else { setzeSpricht(false); onEnde?.(false); }
+    });
+    return;
+  }
   if (!stimmenGeladen) {
     // Schon sperren, solange die Stimmen laden – danach richtig sprechen.
     nachDenStimmen(() => { if (mein === token) sprichJetzt(text, figur, onEnde, mein); });
     return;
   }
   sprichJetzt(text, figur, onEnde, mein);
+}
+
+/** Spielt fertige Aufnahmen nacheinander ab. Geht das gar nicht erst los, übernimmt `ersatz` (Computerstimme). */
+function spieleAb(quellen: string[], text: string, onEnde: ((echt: boolean) => void) | undefined, mein: number, ersatz: () => void) {
+  const kurz = text.slice(0, 40);
+  let gestartet = false;
+  let erledigt = false;
+  const schluss = (grund: string) => {
+    if (erledigt || mein !== token) return;
+    erledigt = true;
+    clearTimeout(sicherheit);
+    abbrechen();
+    protokoll(`Aufnahme Ende (${grund})`, kurz);
+    if (!gestartet) { ersatz(); return; }
+    setzeSpricht(false);
+    onEnde?.(true);
+  };
+  const teil = (i: number) => {
+    const a = new Audio(quellen[i]);
+    ton = a;
+    a.onplaying = () => { gestartet = true; protokoll(`Aufnahme ${i + 1} von ${quellen.length}`, kurz); };
+    a.onended = () => { if (i + 1 < quellen.length) teil(i + 1); else schluss('fertig'); };
+    a.onerror = () => schluss('Fehler');
+    a.play().catch(() => { if (ton === a) schluss('nicht abspielbar'); });
+  };
+  sicherheit = window.setTimeout(() => schluss('Sicherheitsnetz'), text.length * 130 + 6000);
+  teil(0);
 }
 
 function sprichJetzt(text: string, figur: Figur, onEnde: ((echt: boolean) => void) | undefined, mein: number) {
@@ -224,7 +267,7 @@ export function sprichUndWarte(text: string, figur: Figur, vorlesen: boolean, fe
   const lesezeit = text.length * 60 + 2000;
   const start = Date.now();
   let netz = 0;
-  if (vorlesen && istSprachausgabeMoeglich()) {
+  if (vorlesen && (istSprachausgabeMoeglich() || findeAufnahmen([text], figur))) {
     // Sicherheitsnetz: z. B. wenn „Noch mal vorlesen“ diesen Satz ersetzt hat und sein Ende nie kommt
     netz = window.setTimeout(() => nach(nachMs), text.length * 130 + 8000);
     sprich(text, figur, (echt) => {

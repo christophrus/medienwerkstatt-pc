@@ -75,6 +75,8 @@ Für Schritte, die den Editor brauchen, prüft `src/tutor/abweg.ts` zusätzlich:
 
 **Ziehen und Markieren** (`src/desktop/useZiehen.ts`): Elemente lassen sich auf alles ziehen, was `data-ablage=<Ordner-Id>` trägt (Ordner, Seitenleiste, Papierkorb). Ziehen verschiebt immer. Ein Rahmen ab einer weißen Stelle markiert mehrere Elemente (`state.selectedIds`), Menü und Entf-Taste gelten dann für alle. Gezogen wird erst ab 10 px Bewegung, und wer auf dem Element selbst loslässt, hat nur geklickt. Bedingungen: `{ allesMarkiert: Ordner }`, `{ verschoben: [Startpfade], nach: Ordner }`. `state.zugDaneben` merkt sich, dass zuletzt neben einem Ordner losgelassen wurde (für das „Hoppla!“).
 
+**Vorlesen** (`src/tutor/speech.ts`): `sprich()` spielt eine Aufnahme aus `src/stimmen/` ab, wenn es für Figur und Text eine gibt (`aufnahmen.ts`), sonst spricht die Browser-Stimme. Welche Texte eine Station braucht, sammelt `src/core/sprechtexte.ts`; neue gesprochene Textarten dort ergänzen. Der Name aus `{name}` kommt in Aufnahmen nicht vor.
+
 ## Fenster, Startmenü und gemeldete Ereignisse (Quest 3)
 
 Fenster (Explorer, Editor, Fotos) laufen über `WindowFrame` (`src/desktop/WindowFrame.tsx`): Minimieren, Maximieren/Wiederherstellen, Schließen, Verschieben an der Titelleiste (im Desktop-Bereich gehalten), Stapelreihenfolge per Klick. Die Taskleiste verhält sich wie in Windows: minimiert → zurückholen, offen aber nicht aktiv → nach vorn, aktiv → minimieren.

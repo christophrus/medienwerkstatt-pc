@@ -17,7 +17,7 @@ Prototyp mit komplettem Lernpfad ab null, verbunden durch die Rahmengeschichte �
 - **Quest 3 „Unterwegs in Windows“**: Desktop-Tour, Startmenü, Programme, Fenster
 - **Quest 4 „Die Fotos kommen an ihren Platz“**: Explorer kennenlernen, Ordner erstellen, Text speichern und ändern, Datei umbenennen, kopieren, mit der Maus verschieben (auch mehrere), löschen und zurückholen
 
-Dazu: Weg-Übersicht mit „Weitermachen“, Überleitungen zwischen den Aufgaben, Ausstellungswand, Lernpass, Ilona und Klaus mit drei Hilfe-Stufen, Profile (alle Texte duzen), Vorlesen (Browser-Stimme).
+Dazu: Weg-Übersicht mit „Weitermachen“, Überleitungen zwischen den Aufgaben, Ausstellungswand, Lernpass, Ilona und Klaus mit drei Hilfe-Stufen, Profile (alle Texte duzen), Vorlesen (Quest 0 mit Aufnahmen, sonst Browser-Stimme).
 
 ## Entwickeln
 
@@ -32,6 +32,17 @@ npm run dev
 Dann im Browser http://localhost:5173 öffnen. Mit `?nur=desktop` erscheint nur der Übungs-Desktop.
 
 Hakt die Sprachausgabe, an die Adresse `?sprachlog` anhängen (geht auch mit der gebauten Datei, z. B. `index.html?sprachlog`): Unten links erscheint dann ein Protokoll, wann welcher Satz angefordert wurde, wann er wirklich startete und warum er endete.
+
+## Vertonen
+
+Ilona und Klaus sprechen mit vorab erzeugten Aufnahmen (bisher Quest 0), sonst mit der Computerstimme des Browsers. Stimmen und Einstellungen stehen in `tools/stimmen.json`, der ElevenLabs-Schlüssel in der Umgebungsvariable `ELEVENLABS_API_KEY` oder in `.env` (nie ins Git).
+
+```powershell
+node tools/vertonen.mjs q0
+node tools/vertonen.mjs q0 --los
+```
+
+Die erste Zeile zählt nur, die zweite nimmt auf und verbraucht Guthaben. Vorhandene Aufnahmen kosten nichts noch einmal. Wird ein Text geändert, liest ihn die Computerstimme, bis er neu aufgenommen ist.
 
 ## Veröffentlichen
 
