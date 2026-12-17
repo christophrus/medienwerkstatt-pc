@@ -64,7 +64,9 @@
   box-shadow: 0 1cqmin 0 rgba(0, 0, 0, 0.08); transition: transform 0.45s ease, box-shadow 0.6s ease;
 }
 .bn-bild:hover { transform: scale(1.04); box-shadow: 0 0 6cqmin 2cqmin rgba(255, 214, 90, 0.85); }
-.bn-bild-emoji { font-size: min(28cqmin, 27cqw); line-height: 1.1; }
+.bn-bild-zeichnung { width: min(32cqmin, 30cqw); height: min(32cqmin, 30cqw); overflow: visible; }
+.bn-gesicht { transform-box: fill-box; transform-origin: center; animation: bn-gesicht 0.5s ease-out; }
+@keyframes bn-gesicht { from { transform: scale(0.3); opacity: 0; } 70% { transform: scale(1.12); opacity: 1; } to { transform: scale(1); } }
 .bn-bild-label { font-size: 4.5cqmin; font-weight: 700; }
 .bn-bild-stern { position: absolute; top: 2cqmin; right: 3cqmin; font-size: 7cqmin; animation: bn-erscheint 0.6s ease-out; }
 

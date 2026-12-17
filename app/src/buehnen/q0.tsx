@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type PointerEvent as RPointerEvent } from 
 import { emit } from '../core/store';
 import { Buehne, useZeigerMelder } from './common';
 import type { BuehnenProps } from './index';
+import { ZeigeBild, type BildId } from './ZeigeBild';
 
 // ======================================================================
 // Q0 · Zeiger: Ein dunkler Ausstellungsraum, der Zeiger macht Licht.
@@ -70,16 +71,16 @@ export function Zeiger(_: BuehnenProps) {
 }
 
 // ======================================================================
-// Q0 · Zeigen: Vier große Bilder wackeln und leuchten, wenn man auf sie zeigt.
+// Q0 · Zeigen: Vier große Bilder wackeln, leuchten und lachen, wenn man auf sie zeigt.
 // gezeigt {name: sonne|blume|haus|katze}; spiel_fortschritt = Anzahl Bilder mit Stern.
 // Nur das Bild, das gerade dran ist, reagiert (Reihenfolge wie die Schritte der Lektion q0-zeigen).
 // ======================================================================
 
-const BILDER = [
-  { id: 'sonne', emoji: '☀️', label: 'Sonne', farbe: '#ffe9a8' },
-  { id: 'blume', emoji: '🌷', label: 'Blume', farbe: '#ffd3e0' },
-  { id: 'haus', emoji: '🏠', label: 'Haus', farbe: '#cfe7ff' },
-  { id: 'katze', emoji: '🐱', label: 'Katze', farbe: '#d8f0d0' },
+const BILDER: { id: BildId; label: string; farbe: string }[] = [
+  { id: 'sonne', label: 'Sonne', farbe: '#ffe9a8' },
+  { id: 'blume', label: 'Blume', farbe: '#ffd3e0' },
+  { id: 'haus', label: 'Haus', farbe: '#cfe7ff' },
+  { id: 'katze', label: 'Katze', farbe: '#d8f0d0' },
 ];
 
 /** Welche Bilder nacheinander gesucht werden – passt zu den Schritten der Lektion. */
@@ -117,7 +118,7 @@ export function Zeigen(_: BuehnenProps) {
             data-tutor={`bild:${b.id}`}
             onPointerEnter={() => gezeigt(b.id)}
           >
-            <span className="bn-bild-emoji">{b.emoji}</span>
+            <ZeigeBild id={b.id} froh={gesehen.current.has(b.id)} />
             <span className="bn-bild-label">{b.label}</span>
             {gesehen.current.has(b.id) && <span className="bn-bild-stern">⭐</span>}
           </div>
