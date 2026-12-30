@@ -1,11 +1,13 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from 'react';
 import { Quest } from '../core/types';
 import { feierText, fuelle } from '../core/quests';
 import { Profil } from '../profile/profileStore';
 import { setzeProfilName } from './aufnahmen';
 import { VollbildKnopf, useVollbildFrage } from '../profile/Vollbild';
 import { Fernseher, FIGUR_NAME } from './Figur';
-import { Figur, sprich, sprichUndWarte, stoppeVorlesen } from './speech';
+import { Hinweis } from './Hinweis';
+import { knopfNochNeu } from './weg';
+import { Figur, beiSprechwechsel, sprich, sprichUndWarte, sprichtGerade, stoppeVorlesen } from './speech';
 import { Wand } from './Wand';
 
 interface Props {
@@ -64,6 +66,9 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
   }, [i, vonAllein, vorlesen, angehalten]);
   useEffect(() => () => stoppeVorlesen(), []);
 
+  const spricht = useSyncExternalStore(beiSprechwechsel, sprichtGerade);
+  const knopfNeu = !vonAllein && knopfNochNeu(profil.erledigt);
+
   const ilonaSpricht = sprecher === 'ilona';
 
   return (
@@ -90,10 +95,11 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
         {vonAllein ? (
           <div className="pw-gleich">Gleich geht es weiter …</div>
         ) : (
-          <button className="pw-btn pw-weiter pw-ruft" onClick={weiter}>Los geht’s <span aria-hidden="true">▶</span></button>
+          <button data-tutor="knopf:los" className={`pw-btn pw-weiter ${knopfNeu ? 'pw-knopf-neu' : 'pw-ruft'}`} onClick={weiter}>Los geht’s <span aria-hidden="true">▶</span></button>
         )}
         <button className="pw-btn pw-sec" onClick={onPause}>Pause</button>
       </div>
+      {knopfNeu && !spricht && !angehalten && <Hinweis ziele={['knopf:los']} hand amRand />}
     </div>
   );
 }

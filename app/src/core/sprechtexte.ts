@@ -4,6 +4,8 @@ import { QUESTS, feierText } from './quests';
 import { LEKTIONEN } from './lessons';
 
 export const GUT_GEMACHT = 'Gut gemacht!';
+/** Kommt nur, bis die erste Aufgabe mit Klicken geschafft ist: Ab jetzt geht es nicht mehr alles von allein weiter. */
+export const KNOPF_ERKLAERUNG = 'Klicken kannst du jetzt! Darum gibt es ab hier unten rechts einen Knopf. Wenn es nicht weitergeht, schau immer dort nach. Klick jetzt auf „Los geht’s“.';
 
 export interface Sprechtext { figur: Sprecher; text: string }
 
@@ -21,6 +23,7 @@ export function sprechtexte(questId: string): Sprechtext[] {
     const l = LEKTIONEN.find((x) => x.id === id);
     if (!l) continue;
     l.intro.forEach(sag);
+    if (l === LEKTIONEN.find((x) => !x.ohneKlick)) dazu('ilona', KNOPF_ERKLAERUNG);
     for (const s of l.schritte) {
       if (s.einwurf) sag(s.einwurf);
       sag(s);

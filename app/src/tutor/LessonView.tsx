@@ -5,7 +5,7 @@ import { BUEHNEN } from '../buehnen';
 import { findByPath, getState, loadLesson, onEvent, setSettings, subscribe, useStore } from '../core/store';
 import { erfuellt } from '../core/conditions';
 import { fuelle, questFuer } from '../core/quests';
-import { GUT_GEMACHT } from '../core/sprechtexte';
+import { GUT_GEMACHT, KNOPF_ERKLAERUNG } from '../core/sprechtexte';
 import { setzeProfilName } from './aufnahmen';
 import { lektion as findeLektion } from '../core/lessons';
 import { Lektion, Schritt, Sprecher, TutorEvent } from '../core/types';
@@ -19,7 +19,7 @@ import { fehltAbweg, minimiertAbweg } from './fehlt';
 import { Hinweis } from './Hinweis';
 import QuestSzene from './QuestSzene';
 import { Figur, beiSprechwechsel, sprich, sprichUndWarte, sprichtGerade, stoppeVorlesen } from './speech';
-import { folgeVorhanden, questFertig, vorherInQuest } from './weg';
+import { folgeVorhanden, knopfNochNeu, questFertig, vorherInQuest } from './weg';
 
 type Phase = 'intro' | 'schritt' | 'erfolg';
 
@@ -89,7 +89,12 @@ function mitUeberleitung(l: Lektion): Lektion {
 }
 
 export default function LessonView({ profil, lektion: roh, onUebersicht, onLektion }: Props) {
-  const lektion = useMemo(() => mitUeberleitung(roh), [roh]);
+  /** Beim ersten Mal wird der Knopf unten rechts erklärt. Gilt für die ganze Aufgabe, auch wenn sie inzwischen geschafft ist. */
+  const [knopfNeu] = useState(() => knopfNochNeu(profil.erledigt));
+  const lektion = useMemo(() => {
+    const l = mitUeberleitung(roh);
+    return knopfNeu && !l.ohneKlick ? { ...l, intro: [...l.intro, { sprecher: 'ilona' as const, text: KNOPF_ERKLAERUNG }] } : l;
+  }, [roh, knopfNeu]);
   const [s, setS] = useState<S>(() => start(lektion));
   const [bau, setBau] = useState(0);
   /** Zählt „Noch mal vorlesen“, während es von allein weiterginge: Dann beginnt auch das Warten neu. */
@@ -363,6 +368,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   // Solange Ilona oder Klaus sprechen, bleibt die Übungsfläche zu – erst zuhören, dann handeln.
   const spricht = useSyncExternalStore(beiSprechwechsel, sprichtGerade);
   const zuhoeren = spricht && s.phase === 'schritt' && !zeigtEinwurf && !s.gut;
+  /** Erster Knopf überhaupt: groß, mit Goldrand und zeigender Hand */
+  const zeigeKnopf = knopfNeu && (ohneKlick ? s.phase === 'erfolg' && letzterPosten && !kette && !!naechsteId && !spricht : losKnopf);
   const gesperrt = s.phase !== 'schritt' || zeigtEinwurf || zuhoeren;
 
   // ---------- Wer ist dran? ----------
@@ -528,14 +535,14 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
         <div className="pw-actions">
           {/* Geht es von allein weiter, gibt es keinen Weiter-Knopf – er würde nur zum Klicken verleiten. */}
-          {onWeiter && losKnopf && !autoWeiter && <button className={`pw-btn pw-weiter${modus === 'knopf' ? ' pw-ruft' : ''}`} onClick={onWeiter}>Los geht’s <span aria-hidden="true">▶</span></button>}
+          {onWeiter && losKnopf && !autoWeiter && <button data-tutor="knopf:los" className={`pw-btn pw-weiter${zeigeKnopf ? ' pw-knopf-neu' : modus === 'knopf' ? ' pw-ruft' : ''}`} onClick={onWeiter}>Los geht’s <span aria-hidden="true">▶</span></button>}
           {hilfeKnopf}
           {s.phase === 'schritt' && s.hilfe === 3 && (
             <div className="pw-help-done">{'Nimm dir Zeit. Du schaffst das.'}</div>
           )}
           {s.phase === 'erfolg' && letzterPosten && (
             <div className="pw-paar">
-              {hatNaechste && !autoWeiter && <button className="pw-btn pw-ruft" onClick={() => onLektion(naechsteId!)}>Weiter zur nächsten Aufgabe</button>}
+              {hatNaechste && !autoWeiter && <button data-tutor="knopf:naechste" className={`pw-btn ${zeigeKnopf ? 'pw-knopf-neu' : 'pw-ruft'}`} onClick={() => onLektion(naechsteId!)}>Weiter zur nächsten Aufgabe</button>}
               <button className={`pw-btn${hatNaechste ? ' pw-pause' : ''}`} onClick={onUebersicht}>Pause</button>
             </div>
           )}
@@ -557,6 +564,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       {!abwegText && s.phase === 'schritt' && !zeigtEinwurf && !s.gut && s.hilfe >= 2 && schritt && (
         <Hinweis key={s.schritt} ziele={schritt.ziel} hand={s.hilfe >= 3} />
       )}
+
+      {zeigeKnopf && !angehalten && <Hinweis ziele={['knopf:los', 'knopf:naechste']} hand amRand />}
 
       {szeneAktiv && quest && (
         <div className="pw-szene-overlay">

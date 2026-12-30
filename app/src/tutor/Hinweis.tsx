@@ -29,7 +29,7 @@ function useZielRahmen(ziele: string[] | undefined, aktiv: boolean): Rahmen | nu
 }
 
 /** Ruhiger Rahmen um das Ziel (Hilfe-Stufe 2) und optional die zeigende Hand (Stufe 3). */
-export function Hinweis({ ziele, hand }: { ziele: string[] | undefined; hand: boolean }) {
+export function Hinweis({ ziele, hand, amRand }: { ziele: string[] | undefined; hand: boolean; /** Für Knöpfe: von unten an den Rand zeigen, ohne Faden, damit alle Texte lesbar bleiben */ amRand?: boolean }) {
   const r = useZielRahmen(ziele, true);
   const [da, setDa] = useState(false);
   const zeigt = !!r;
@@ -42,7 +42,7 @@ export function Hinweis({ ziele, hand }: { ziele: string[] | undefined; hand: bo
   if (!r) return null;
   // Fingerspitze der Hand liegt bei (26, 3) im Hand-Element.
   const zielX = r.left + r.width / 2 - 26;
-  const zielY = r.top + r.height * 0.65 - 3;
+  const zielY = r.top + (amRand ? r.height - 14 : r.height * 0.65) - 3;
   const startX = Math.min(window.innerWidth - 100, zielX + 260);
   const startY = Math.min(window.innerHeight - 20, zielY + 200);
 
@@ -51,7 +51,7 @@ export function Hinweis({ ziele, hand }: { ziele: string[] | undefined; hand: bo
       <div className="pw-glow" style={{ left: r.left - 4, top: r.top - 4, width: r.width + 8, height: r.height + 8 }} />
       {hand && (
         <div className="pw-hand" style={{ transform: da ? `translate(${zielX}px, ${zielY}px)` : `translate(${startX}px, ${startY}px)` }}>
-          <div className="pw-thread" />
+          {!amRand && <div className="pw-thread" />}
           <div className="pw-hand-inner">
             <svg width="90" height="120" viewBox="0 0 90 120" aria-hidden="true">
               <circle cx="44" cy="62" r="3.5" fill="#6b5430" />
