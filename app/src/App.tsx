@@ -5,7 +5,7 @@ import { lektion as findeLektion } from './core/lessons';
 import { questFuer } from './core/quests';
 import { ProfilAssistent, ProfilWahl } from './profile/ProfileScreens';
 import { Profil, beginneQuest, useProfile } from './profile/profileStore';
-import { setzeVollbild } from './profile/Vollbild';
+import { VollbildFrage, setzeVollbild } from './profile/Vollbild';
 import Uebersicht from './tutor/Uebersicht';
 import LessonView from './tutor/LessonView';
 import FreiUeben from './tutor/FreiUeben';
@@ -91,5 +91,5 @@ export default function App() {
       />
     );
   }
-  return <div className="pw-app">{inhalt}{SPRACHLOG && <Sprachlog />}</div>;
+  return <div className="pw-app">{inhalt}<VollbildFrage />{SPRACHLOG && <Sprachlog />}</div>;
 }

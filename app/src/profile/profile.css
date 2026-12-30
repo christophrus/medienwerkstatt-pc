@@ -91,3 +91,10 @@
 
 /* Dezenter Hinweis beim Anlegen eines Profils */
 .pw-betreuung { margin: 18px auto 0; max-width: 440px; font-size: 17px; color: #8c8577; }
+
+/* Rückfrage, wenn das Vollbild endet: über allem, auch über Fenstern der Übung */
+.pw-vollbild-frage { position: fixed; inset: 0; z-index: 2147483000; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(60, 50, 35, .55); }
+.pw-vollbild-karte { display: flex; flex-direction: column; gap: 14px; width: 100%; max-width: 520px; padding: 30px; border-radius: 22px; background: var(--pw-card); box-shadow: 0 10px 40px rgba(0,0,0,.25); text-align: center; }
+.pw-vollbild-karte h2, .pw-vollbild-karte p { margin: 0; }
+.pw-vollbild-karte p { font-size: 20px; line-height: 1.45; }
+.pw-vollbild-karte .pw-weiter { min-height: 72px; font-size: 24px; }
