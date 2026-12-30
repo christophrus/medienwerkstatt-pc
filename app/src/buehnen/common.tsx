@@ -134,6 +134,9 @@ export function useTastenLicht() {
   };
 }
 
+/** Name im Ereignis 'geklickt', wenn jemand die gezeichnete Tastatur anklickt */
+export const BILDTASTATUR = 'Bildtastatur';
+
 const REIHEN = ['qwertzuiopü', 'asdfghjklöä', 'yxcvbnmß'];
 
 /** Vereinfachte, große Bildschirm-Tastatur. markiert = sanft hervorgehobene Tasten (erste = Ziel für den Tutor). */
@@ -152,8 +155,14 @@ export function Bildtastatur({ markiert = [], licht, shift }: {
       {ziel(id)}
     </div>
   );
+  // Wer auf das Bild klickt, statt zu tippen, sieht es direkt dort (Ilona sagt es auch, siehe LessonView).
+  const [geklickt, setGeklickt] = useState(false);
+  useEffect(() => { if (licht) setGeklickt(false); }, [licht]);
   return (
-    <div className="bn-tastatur">
+    <div className="bn-tastatur" onPointerDown={() => { setGeklickt(true); emit({ type: 'geklickt', name: BILDTASTATUR }); }}>
+      <div className={`bn-tk-hinweis${geklickt ? ' bn-tk-hinweis-an' : ''}`}>
+        {geklickt ? 'Das ist nur ein Bild. Drück auf deine echte Tastatur!' : 'Nur ein Bild zum Suchen. Gedrückt wird auf der echten Tastatur.'}
+      </div>
       {REIHEN.map((reihe, i) => (
         <div className="bn-tk-reihe" key={reihe} style={{ paddingLeft: `${i * 2.2}cqw` }}>
           {i === 2 && taste('shift', <>⇧<small>Umschalt</small></>, 'bn-tk-breit')}

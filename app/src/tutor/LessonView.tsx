@@ -5,7 +5,7 @@ import { BUEHNEN } from '../buehnen';
 import { findByPath, getState, loadLesson, onEvent, setSettings, subscribe, useStore } from '../core/store';
 import { erfuellt } from '../core/conditions';
 import { fuelle, questFuer } from '../core/quests';
-import { GUT_GEMACHT, KNOPF_ERKLAERUNG } from '../core/sprechtexte';
+import { ECHTE_TASTATUR, GUT_GEMACHT, KNOPF_ERKLAERUNG } from '../core/sprechtexte';
 import { setzeProfilName } from './aufnahmen';
 import { lektion as findeLektion } from '../core/lessons';
 import { Lektion, Schritt, Sprecher, TutorEvent } from '../core/types';
@@ -14,6 +14,7 @@ import { VollbildKnopf, useVollbildFrage } from '../profile/Vollbild';
 import { Fernseher, FIGUR_NAME } from './Figur';
 import { Warten } from './Warten';
 import { zeigerNachholen } from './zeiger';
+import { BILDTASTATUR } from '../buehnen/common';
 import { Abweg, brauchtEditor, editorAbweg, umbenennAbweg } from './abweg';
 import { fehltAbweg, minimiertAbweg } from './fehlt';
 import { Hinweis, useKnopfHilfe } from './Hinweis';
@@ -104,6 +105,10 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const nachholRef = useRef<TutorEvent[]>([]);
   /** Höchster Zählerstand der Übung. Wer schneller ist als die Anleitung, muss nichts doppelt machen. */
   const standRef = useRef(0);
+  /** Jemand hat die gezeichnete Tastatur angeklickt. Gilt, bis eine echte Taste gedrückt wird. */
+  const [bildGeklickt, setBildGeklickt] = useState(false);
+  const bildRef = useRef(false);
+  const setzeBildGeklickt = (an: boolean) => { bildRef.current = an; setBildGeklickt(an); };
   const autoRef = useRef<(() => void) | null>(null);
   const profilRef = useRef(profil);
   profilRef.current = profil;
@@ -169,6 +174,14 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     const c = sRef.current;
     if (c.phase !== 'schritt' || stummRef.current) return;
     resetIdle();
+    if (ev?.type === 'geklickt' && ev.name === BILDTASTATUR && !c.gut) {
+      // Beim ersten Mal spricht der Abweg-Effekt, bei weiteren Klicks wird wiederholt
+      if (bildRef.current && profilRef.current.sprache && !sprichtGerade()) sprich(ECHTE_TASTATUR, 'ilona');
+      setzeBildGeklickt(true);
+    } else if (ev?.type === 'taste' && bildRef.current) {
+      stoppeVorlesen();
+      setzeBildGeklickt(false);
+    }
     if (ev?.type === 'spiel_fortschritt') standRef.current = Math.max(standRef.current, ev.wert);
     const st = getState();
     if (lektion.ziel && erfuellt(lektion.ziel, st, ev)) { erfolgreich(); return; }
@@ -208,6 +221,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
   const vonVorn = () => {
     clearTimeout(gutTimer.current);
+    setzeBildGeklickt(false);
     aufbauen();
     setBau((b) => b + 1);
     update(start(lektion));
@@ -343,7 +357,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     return { text: `${hier} Klick links in der Seitenleiste auf „${fach}“${danach}`, ziele: [`seitenleiste:${fach}`] };
   })();
   const dateiAbweg: Abweg | null = dateiAbwegJson ? JSON.parse(dateiAbwegJson) : null;
-  const abweg: Abweg | null = dateiAbweg?.vorrang ? dateiAbweg : explorerAbweg ?? dateiAbweg;
+  const bildAbweg: Abweg | null = bildGeklickt && s.phase === 'schritt' && !s.gut ? { text: ECHTE_TASTATUR, ziele: [] } : null;
+  const abweg: Abweg | null = bildAbweg ?? (dateiAbweg?.vorrang ? dateiAbweg : explorerAbweg ?? dateiAbweg);
   const abwegText = abweg && !zeigtEinwurf ? abweg.text : '';
   useEffect(() => {
     if (abwegText && vorlesen) sprich(abwegText, 'ilona');
@@ -365,7 +380,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
   // Solange Ilona oder Klaus sprechen, bleibt die Übungsfläche zu – erst zuhören, dann handeln.
   const spricht = useSyncExternalStore(beiSprechwechsel, sprichtGerade);
-  const zuhoeren = spricht && s.phase === 'schritt' && !zeigtEinwurf && !s.gut;
+  const zuhoeren = spricht && s.phase === 'schritt' && !zeigtEinwurf && !s.gut && !bildAbweg; // Beim Tastatur-Hinweis darf man sofort tippen
   /** Erster Knopf überhaupt: nach der Erklärung sofort groß, mit Goldrand und zeigender Hand */
   const naechsteKnopf = s.phase === 'erfolg' && letzterPosten && !szeneAktiv && !autoWeiter && !!naechsteId;
   const zeigeKnopf = knopfNeu && naechsteKnopf && !spricht;
@@ -406,10 +421,10 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       <div className="pw-dran pw-dran-du" role="status">
         <span className="pw-dran-gross">{'Du bist dran!'}</span>
         <span className="pw-dran-klein">
-          <span aria-hidden="true">◀ </span>
+          {/* Kein „Links“ bei der Tastatur: Sonst klicken manche auf die gezeichneten Tasten */}
           {geraet === 'tastatur'
-            ? ('Links, mit der Tastatur ⌨️')
-            : ('Links, mit der Maus 🖱️')}
+            ? 'Tipp auf deiner Tastatur ⌨️'
+            : <><span aria-hidden="true">◀ </span>Links, mit der Maus 🖱️</>}
         </span>
       </div>
     );

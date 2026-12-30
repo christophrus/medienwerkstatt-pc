@@ -7,6 +7,9 @@ export const GUT_GEMACHT = 'Gut gemacht!';
 /** Kommt am Ende der letzten Aufgabe ohne Klicken: Ab jetzt geht es nicht mehr alles von allein weiter. */
 export const KNOPF_ERKLAERUNG = 'Klicken kannst du jetzt! Darum gibt es ab jetzt unten rechts einen Knopf. Wenn es nicht weitergeht, schau immer dort nach. Klick jetzt auf „Weiter zur nächsten Aufgabe“.';
 
+/** Wenn jemand die Tasten auf dem gezeichneten Bild anklickt */
+export const ECHTE_TASTATUR = 'Die Tastatur auf dem Bildschirm ist nur ein Bild. Sie hilft dir beim Suchen. Drück die Taste bitte auf deiner echten Tastatur, die vor dir steht.';
+
 export interface Sprechtext { figur: Sprecher; text: string }
 
 export function sprechtexte(questId: string): Sprechtext[] {
@@ -33,6 +36,7 @@ export function sprechtexte(questId: string): Sprechtext[] {
     if (l.ueberleitung) sag(l.ueberleitung);
     if (l.ohneKlick && !LEKTIONEN.find((x) => x.id === folgeLektion(id))?.ohneKlick) dazu('ilona', KNOPF_ERKLAERUNG);
   }
+  if (quest.id === 'q2') dazu('ilona', ECHTE_TASTATUR);
   quest.ende.forEach(sag);
   dazu(feierSprecher(quest), feierText(quest));
   return alle;
