@@ -16,7 +16,7 @@ import { Warten } from './Warten';
 import { zeigerNachholen } from './zeiger';
 import { Abweg, brauchtEditor, editorAbweg, umbenennAbweg } from './abweg';
 import { fehltAbweg, minimiertAbweg } from './fehlt';
-import { Hinweis } from './Hinweis';
+import { Hinweis, useKnopfHilfe } from './Hinweis';
 import QuestSzene from './QuestSzene';
 import { Figur, beiSprechwechsel, sprich, sprichUndWarte, sprichtGerade, stoppeVorlesen } from './speech';
 import { folgeVorhanden, knopfNochNeu, questFertig, vorherInQuest } from './weg';
@@ -89,12 +89,7 @@ function mitUeberleitung(l: Lektion): Lektion {
 }
 
 export default function LessonView({ profil, lektion: roh, onUebersicht, onLektion }: Props) {
-  /** Beim ersten Mal wird der Knopf unten rechts erklärt. Gilt für die ganze Aufgabe, auch wenn sie inzwischen geschafft ist. */
-  const [knopfNeu] = useState(() => knopfNochNeu(profil.erledigt));
-  const lektion = useMemo(() => {
-    const l = mitUeberleitung(roh);
-    return knopfNeu && !l.ohneKlick ? { ...l, intro: [...l.intro, { sprecher: 'ilona' as const, text: KNOPF_ERKLAERUNG }] } : l;
-  }, [roh, knopfNeu]);
+  const lektion = useMemo(() => mitUeberleitung(roh), [roh]);
   const [s, setS] = useState<S>(() => start(lektion));
   const [bau, setBau] = useState(0);
   /** Zählt „Noch mal vorlesen“, während es von allein weiterginge: Dann beginnt auch das Warten neu. */
@@ -223,11 +218,14 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const naechsteId = folgeVorhanden(lektion.id);
   const naechste = naechsteId ? findeLektion(naechsteId) : undefined;
   const gleicheQuest = !!naechsteId && !!quest && questFuer(naechsteId)?.id === quest.id;
+  /** Ende der letzten Aufgabe ohne Klicken: Hier muss zum ersten Mal unten rechts geklickt werden. */
+  const knopfNeu = ohneKlick && !!naechste && !naechste.ohneKlick && knopfNochNeu(profil.erledigt);
   const posten: Posten[] = [
     ...lektion.erfolg.map((e): Posten => ({ art: 'erfolg', sprecher: e.sprecher, text: e.text })),
     ...(s.questEnde ? [{ art: 'szene' } as Posten] : []),
     // Innerhalb der Quest kommt die Überleitung erst in der nächsten Aufgabe (siehe mitUeberleitung)
     ...(lektion.ueberleitung && !gleicheQuest ? [{ art: 'ueber', sprecher: lektion.ueberleitung.sprecher, text: lektion.ueberleitung.text } as Posten] : []),
+    ...(knopfNeu ? [{ art: 'ueber', sprecher: 'ilona', text: KNOPF_ERKLAERUNG } as Posten] : []),
   ];
   if (posten.length === 0 || posten[posten.length - 1].art === 'szene') {
     posten.push({
@@ -368,8 +366,11 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   // Solange Ilona oder Klaus sprechen, bleibt die Übungsfläche zu – erst zuhören, dann handeln.
   const spricht = useSyncExternalStore(beiSprechwechsel, sprichtGerade);
   const zuhoeren = spricht && s.phase === 'schritt' && !zeigtEinwurf && !s.gut;
-  /** Erster Knopf überhaupt: groß, mit Goldrand und zeigender Hand */
-  const zeigeKnopf = knopfNeu && (ohneKlick ? s.phase === 'erfolg' && letzterPosten && !kette && !!naechsteId && !spricht : losKnopf);
+  /** Erster Knopf überhaupt: nach der Erklärung sofort groß, mit Goldrand und zeigender Hand */
+  const naechsteKnopf = s.phase === 'erfolg' && letzterPosten && !szeneAktiv && !autoWeiter && !!naechsteId;
+  const zeigeKnopf = knopfNeu && naechsteKnopf && !spricht;
+  /** Später hilft die Hand erst, wenn jemand den Knopf eine Weile nicht findet. */
+  const knopfHilfe = useKnopfHilfe(!angehalten && !zeigeKnopf && ((losKnopf && !autoWeiter) || naechsteKnopf), text, vorlesen);
   const gesperrt = s.phase !== 'schritt' || zeigtEinwurf || zuhoeren;
 
   // ---------- Wer ist dran? ----------
@@ -535,14 +536,14 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
         <div className="pw-actions">
           {/* Geht es von allein weiter, gibt es keinen Weiter-Knopf – er würde nur zum Klicken verleiten. */}
-          {onWeiter && losKnopf && !autoWeiter && <button data-tutor="knopf:los" className={`pw-btn pw-weiter${zeigeKnopf ? ' pw-knopf-neu' : modus === 'knopf' ? ' pw-ruft' : ''}`} onClick={onWeiter}>Los geht’s <span aria-hidden="true">▶</span></button>}
+          {onWeiter && losKnopf && !autoWeiter && <button data-tutor="knopf:los" className={`pw-btn pw-weiter${knopfHilfe ? ' pw-knopf-hilfe' : modus === 'knopf' ? ' pw-ruft' : ''}`} onClick={onWeiter}>Los geht’s <span aria-hidden="true">▶</span></button>}
           {hilfeKnopf}
           {s.phase === 'schritt' && s.hilfe === 3 && (
             <div className="pw-help-done">{'Nimm dir Zeit. Du schaffst das.'}</div>
           )}
           {s.phase === 'erfolg' && letzterPosten && (
             <div className="pw-paar">
-              {hatNaechste && !autoWeiter && <button data-tutor="knopf:naechste" className={`pw-btn ${zeigeKnopf ? 'pw-knopf-neu' : 'pw-ruft'}`} onClick={() => onLektion(naechsteId!)}>Weiter zur nächsten Aufgabe</button>}
+              {hatNaechste && !autoWeiter && <button data-tutor="knopf:naechste" className={`pw-btn ${zeigeKnopf ? 'pw-knopf-neu' : knopfHilfe ? 'pw-knopf-hilfe' : 'pw-ruft'}`} onClick={() => onLektion(naechsteId!)}>Weiter zur nächsten Aufgabe</button>}
               <button className={`pw-btn${hatNaechste ? ' pw-pause' : ''}`} onClick={onUebersicht}>Pause</button>
             </div>
           )}
@@ -565,7 +566,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
         <Hinweis key={s.schritt} ziele={schritt.ziel} hand={s.hilfe >= 3} />
       )}
 
-      {zeigeKnopf && !angehalten && <Hinweis ziele={['knopf:los', 'knopf:naechste']} hand amRand />}
+      {(zeigeKnopf || knopfHilfe) && !angehalten && <Hinweis ziele={['knopf:los', 'knopf:naechste']} hand amRand />}
 
       {szeneAktiv && quest && (
         <div className="pw-szene-overlay">

@@ -1,4 +1,21 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useSyncExternalStore } from 'react';
+import { beiSprechwechsel, sprichtGerade } from './speech';
+
+/** So lange darf jemand den Knopf selbst suchen, bevor die Hand darauf zeigt. */
+const KNOPF_HILFE_MS = 10000;
+
+/** Wird true, wenn der Knopf nach dem Vorlesen (sonst nach der Lesezeit) 10 Sekunden lang nicht geklickt wurde. */
+export function useKnopfHilfe(aktiv: boolean, text: string, vorlesen: boolean): boolean {
+  const spricht = useSyncExternalStore(beiSprechwechsel, sprichtGerade);
+  const [da, setDa] = useState(false);
+  useEffect(() => {
+    setDa(false);
+    if (!aktiv || spricht) return undefined;
+    const t = window.setTimeout(() => setDa(true), KNOPF_HILFE_MS + (vorlesen ? 0 : text.length * 90));
+    return () => clearTimeout(t);
+  }, [aktiv, spricht, text, vorlesen]);
+  return aktiv && da;
+}
 
 interface Rahmen { left: number; top: number; width: number; height: number }
 

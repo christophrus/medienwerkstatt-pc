@@ -29,7 +29,7 @@ export function vorherInQuest(id: string): string | undefined {
   return i > 0 ? ids[i - 1] : undefined;
 }
 
-/** Noch keine Aufgabe geschafft, in der man „Los geht’s“ klicken muss? Dann wird der Knopf besonders gezeigt. */
+/** Noch keine Aufgabe geschafft, in der man „Los geht’s“ klicken muss? Dann wird der Knopf unten rechts erklärt. */
 export const knopfNochNeu = (erledigt: string[]) => !erledigt.some((id) => vorhanden(id) && !lektion(id)?.ohneKlick);
 
 export const questFertig = (q: Quest, erledigt: string[]) =>
