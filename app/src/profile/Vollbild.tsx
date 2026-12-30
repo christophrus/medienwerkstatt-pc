@@ -18,6 +18,9 @@ function setzeFrage(ja: boolean) {
 }
 document.addEventListener('fullscreenchange', () => setzeFrage(gewuenscht && !aktiv()));
 
+/** Solange die Rückfrage offen ist, wartet das Gespräch. */
+export const useVollbildFrage = () => useSyncExternalStore((f) => { hoerer.add(f); return () => { hoerer.delete(f); }; }, () => frage);
+
 interface Tastatursperre { lock?: (tasten: string[]) => Promise<void> }
 
 /** Esc beendet das Vollbild dann nur noch, wenn man es lange gedrückt hält. Kurz gedrückt schließt es weiter z. B. Menüs. */
@@ -66,7 +69,7 @@ export function VollbildKnopf({ className, auchAn }: { className: string; auchAn
 
 /** Liegt über allem, damit man nicht aus Versehen im kleinen Fenster weiterklickt. */
 export function VollbildFrage() {
-  const offen = useSyncExternalStore((f) => { hoerer.add(f); return () => { hoerer.delete(f); }; }, () => frage);
+  const offen = useVollbildFrage();
   const weiter = useRef<HTMLButtonElement>(null);
   useEffect(() => {
     if (!offen) return undefined;

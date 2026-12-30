@@ -10,7 +10,7 @@ import { setzeProfilName } from './aufnahmen';
 import { lektion as findeLektion } from '../core/lessons';
 import { Lektion, Schritt, Sprecher, TutorEvent } from '../core/types';
 import { Profil, markiereErledigt, merkeLetzte } from '../profile/profileStore';
-import { VollbildKnopf } from '../profile/Vollbild';
+import { VollbildKnopf, useVollbildFrage } from '../profile/Vollbild';
 import { Fernseher } from './Figur';
 import { Abweg, brauchtEditor, editorAbweg, umbenennAbweg } from './abweg';
 import { fehltAbweg, minimiertAbweg } from './fehlt';
@@ -90,6 +90,9 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   const lektion = useMemo(() => mitUeberleitung(roh), [roh]);
   const [s, setS] = useState<S>(() => start(lektion));
   const [bau, setBau] = useState(0);
+  /** Zählt „Noch mal vorlesen“, während es von allein weiterginge: Dann beginnt auch das Warten neu. */
+  const [nochmal, setNochmal] = useState(0);
+  const angehalten = useVollbildFrage();
   const sRef = useRef(s);
   const stummRef = useRef(false);
   const gutTimer = useRef<number>(0);
@@ -238,7 +241,8 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
   let figur: Figur = 'ilona';
   let text = '';
-  let weiterLabel: string | null = null;
+  /** „Los geht’s“ ist der einzige Knopf in einem Gespräch, alles andere läuft von allein weiter. */
+  let losKnopf = false;
   let onWeiter: (() => void) | null = null;
   let zeigtEinwurf = false;
 
@@ -247,7 +251,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     figur = i.sprecher;
     text = t(i.text);
     const letzte = s.intro >= lektion.intro.length - 1;
-    weiterLabel = letzte ? 'Los geht’s' : 'Weiter';
+    losKnopf = letzte;
     onWeiter = () => {
       if (letzte) { update({ phase: 'schritt', hilfe: 0 }); resetIdle(); }
       else update({ intro: s.intro + 1 });
@@ -257,7 +261,6 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       zeigtEinwurf = true;
       figur = schritt.einwurf.sprecher;
       text = t(schritt.einwurf.text);
-      weiterLabel = 'Weiter';
       onWeiter = () => { update({ einwurfGesehen: true }); resetIdle(); };
     } else {
       figur = schritt.sprecher;
@@ -271,30 +274,29 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       text = t(aktuell.text);
     }
     if (!letzterPosten) {
-      weiterLabel = 'Weiter';
       onWeiter = () => update({ erfolg: s.erfolg + 1 });
     }
   }
 
-  // Automatisch weiter (nur bei ohneKlick-Lektionen)
+  // Automatisch weiter. Nur vor der Übung wartet „Los geht’s“ (außer bei ohneKlick-Lektionen).
   let autoWeiter: (() => void) | null = null;
   let autoMs = 1500;
-  if (ohneKlick && !szeneAktiv) {
-    if (onWeiter && (s.phase !== 'schritt' || zeigtEinwurf)) autoWeiter = onWeiter;
+  if (!szeneAktiv) {
+    if (onWeiter && (ohneKlick || !losKnopf)) autoWeiter = onWeiter;
     else if (letzterPosten && kette && naechsteId) { autoWeiter = () => onLektion(naechsteId); autoMs = WEITER_MS; }
   }
   autoRef.current = autoWeiter;
 
   // Vorlesen bei jedem Wechsel des Textes (und ggf. automatisch weiter)
-  const key = `${bau}|${s.phase}|${s.intro}|${s.schritt}|${s.einwurfGesehen}|${s.erfolg}|${s.gut}`;
+  const key = `${bau}|${s.phase}|${s.intro}|${s.schritt}|${s.einwurfGesehen}|${s.erfolg}|${s.gut}|${nochmal}`;
   useEffect(() => {
     if (szeneAktiv) return undefined; // Die Szene spricht selbst
-    if (!text) { stoppeVorlesen(); return undefined; }
-    if (autoRef.current) return sprichUndWarte(text, figur, true, () => autoRef.current?.(), autoMs);
+    if (!text || angehalten) { stoppeVorlesen(); return undefined; }
+    if (autoRef.current) return sprichUndWarte(text, figur, vorlesen, () => autoRef.current?.(), autoMs);
     if (vorlesen) sprich(text, figur); else stoppeVorlesen();
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [key, vorlesen, szeneAktiv]);
+  }, [key, vorlesen, szeneAktiv, angehalten]);
 
   const tippText = schritt ? t(schritt.tipp) : '';
 
@@ -372,7 +374,6 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   }
   const buehneMitTastatur = lektion.buehne?.typ === 'spiel' && TASTATUR_SPIELE.includes(lektion.buehne.spiel);
   const geraet = buehneMitTastatur || namensfeldOffen ? 'tastatur' : 'maus';
-  const knopfName = weiterLabel ?? 'Weiter';
   let dranZeile: ReactNode = null;
   if (modus === 'dran') {
     dranZeile = (
@@ -389,7 +390,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   } else if (modus === 'knopf') {
     dranZeile = (
       <div className="pw-dran pw-dran-knopf" role="status">
-        {<>Lies in Ruhe. Dann klick unten auf <b>„{knopfName}“</b>.</>}
+        {<>Lies in Ruhe. Dann klick unten auf <b>„Los geht’s“</b>.</>}
         <span aria-hidden="true" className="pw-dran-pfeil">▼</span>
       </div>
     );
@@ -400,13 +401,13 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   } else if (modus === 'hoeren') {
     dranZeile = (
       <div className="pw-dran pw-dran-hoeren" role="status">
-        {'Hör zu. Es geht von allein weiter.'}
+        {vorlesen ? 'Hör zu. Es geht von allein weiter.' : 'Lies in Ruhe. Es geht von allein weiter.'}
       </div>
     );
   }
   let sperrText: ReactNode = null;
-  if (gesperrt && modus === 'knopf') sperrText = <>Hier geht es gleich weiter.<br />Klick erst rechts auf „{knopfName}“. ▶</>;
-  else if (gesperrt && (modus === 'hoeren' || modus === 'gleich')) sperrText = 'Hör erst zu …';
+  if (gesperrt && modus === 'knopf') sperrText = <>Hier geht es gleich weiter.<br />Klick erst rechts auf „Los geht’s“. ▶</>;
+  else if (gesperrt && (modus === 'hoeren' || modus === 'gleich')) sperrText = vorlesen ? 'Hör erst zu …' : 'Lies erst in Ruhe …';
   else if (gesperrt && modus === 'wahl') sperrText = <>Rechts kannst du wählen, wie es weitergeht. ▶</>;
 
   let fortschritt: ReactNode;
@@ -500,7 +501,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
         <div className="pw-actions">
           {/* Geht es von allein weiter, gibt es keinen Weiter-Knopf – er würde nur zum Klicken verleiten. */}
-          {onWeiter && weiterLabel && !autoWeiter && <button className={`pw-btn pw-weiter${modus === 'knopf' ? ' pw-ruft' : ''}`} onClick={onWeiter}>{weiterLabel} <span aria-hidden="true">▶</span></button>}
+          {onWeiter && losKnopf && !autoWeiter && <button className={`pw-btn pw-weiter${modus === 'knopf' ? ' pw-ruft' : ''}`} onClick={onWeiter}>Los geht’s <span aria-hidden="true">▶</span></button>}
           {hilfeKnopf}
           {s.phase === 'schritt' && s.hilfe === 3 && (
             <div className="pw-help-done">{'Nimm dir Zeit. Du schaffst das.'}</div>
@@ -515,7 +516,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
             <button className="pw-btn pw-sec pw-klein" onClick={vonVorn}>Noch mal üben</button>
           )}
           {vorlesen && text && (
-            <button className="pw-btn pw-sec pw-klein" onClick={() => sprich(s.hilfe >= 1 && s.phase === 'schritt' && !zeigtEinwurf ? [text, tippText] : text, figur)}>Noch mal vorlesen</button>
+            <button className="pw-btn pw-sec pw-klein" onClick={() => autoWeiter ? setNochmal((n) => n + 1) : sprich(s.hilfe >= 1 && s.phase === 'schritt' && !zeigtEinwurf ? [text, tippText] : text, figur)}>Noch mal vorlesen</button>
           )}
           {s.phase !== 'erfolg' && <button className="pw-btn pw-sec pw-klein" onClick={vonVorn}>Von vorn anfangen</button>}
           {!(s.phase === 'erfolg' && letzterPosten) && (

@@ -3,7 +3,7 @@ import { Quest } from '../core/types';
 import { feierText, fuelle } from '../core/quests';
 import { Profil } from '../profile/profileStore';
 import { setzeProfilName } from './aufnahmen';
-import { VollbildKnopf } from '../profile/Vollbild';
+import { VollbildKnopf, useVollbildFrage } from '../profile/Vollbild';
 import { Fernseher, FIGUR_NAME } from './Figur';
 import { Figur, sprich, sprichUndWarte, stoppeVorlesen } from './speech';
 import { Wand } from './Wand';
@@ -12,14 +12,14 @@ interface Props {
   quest: Quest;
   art: 'anfang' | 'ende';
   profil: Profil;
-  /** Für Menschen, die nicht klicken können: Texte laufen von allein weiter, Vorlesen immer an. */
+  /** Für Menschen, die nicht klicken können: Auch „Los geht’s“ entfällt, Vorlesen immer an. */
   auto?: boolean;
   onFertig: () => void;
   onPause: () => void;
 }
 
 /**
- * Quest-Anfang (Ilona und Klaus nebeneinander im Fernseher, Texte nacheinander)
+ * Quest-Anfang (Ilona und Klaus nebeneinander im Fernseher, Texte laufen von allein weiter, am Ende „Los geht’s“)
  * oder Quest-Ende (Texte, danach Feier mit Wanderung des Belohnungsstücks an die Wand).
  */
 export default function QuestSzene({ quest, art, profil, auto = false, onFertig, onPause }: Props) {
@@ -29,6 +29,8 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
   const feier = hatFeier && i >= texte.length;
   const letzter = i >= texte.length - 1 && !hatFeier;
   const vorlesen = profil.sprache || auto;
+  const vonAllein = auto || !letzter;
+  const angehalten = useVollbildFrage();
   setzeProfilName(profil.name);
   const fertigRef = useRef(onFertig);
   fertigRef.current = onFertig;
@@ -46,23 +48,23 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
   const weiterRef = useRef(weiter);
   weiterRef.current = weiter;
 
-  // Vorlesen; im Auto-Modus zusätzlich automatisch weiter
+  // Vorlesen und von allein weiter
   useEffect(() => {
-    if (!text) return;
-    if (auto) {
+    if (!text) return undefined;
+    if (angehalten) { stoppeVorlesen(); return undefined; }
+    if (vonAllein) {
       // Feier: etwas länger stehen lassen, damit man die Wanderung sieht
-      return sprichUndWarte(text, sprecher, true, () => {
+      return sprichUndWarte(text, sprecher, vorlesen, () => {
         if (feier) fertigRef.current(); else weiterRef.current();
       }, feier ? 3500 : 1500);
     }
-    if (profil.sprache) sprich(text, sprecher); else stoppeVorlesen();
+    if (vorlesen) sprich(text, sprecher); else stoppeVorlesen();
     return undefined;
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [i, auto, profil.sprache]);
+  }, [i, vonAllein, vorlesen, angehalten]);
   useEffect(() => () => stoppeVorlesen(), []);
 
   const ilonaSpricht = sprecher === 'ilona';
-  const weiterLabel = feier ? 'Weiter' : letzter ? 'Los geht’s' : 'Weiter';
 
   return (
     <div className="pw-szene" role="region" aria-label={art === 'anfang' ? 'Anfang der Station' : 'Ende der Station'}>
@@ -85,10 +87,10 @@ export default function QuestSzene({ quest, art, profil, auto = false, onFertig,
       {feier && <Feier quest={quest} profil={profil} text={text} />}
 
       <div className="pw-szene-knoepfe">
-        {auto ? (
+        {vonAllein ? (
           <div className="pw-gleich">Gleich geht es weiter …</div>
         ) : (
-          <button className="pw-btn pw-weiter pw-ruft" onClick={weiter}>{weiterLabel} <span aria-hidden="true">▶</span></button>
+          <button className="pw-btn pw-weiter pw-ruft" onClick={weiter}>Los geht’s <span aria-hidden="true">▶</span></button>
         )}
         <button className="pw-btn pw-sec" onClick={onPause}>Pause</button>
       </div>

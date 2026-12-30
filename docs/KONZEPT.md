@@ -121,10 +121,10 @@ Wer noch nie an einem PC saß, kann noch kein Profil anlegen (Namen tippen). Das
 ```
 
 **Wer ist dran?** Es muss immer sofort klar sein, ob man einen Knopf klicken oder selbst etwas tun soll:
-- *Knopf klicken:* Die Übungsfläche ist abgedunkelt und sagt „Klick erst rechts auf ‚Weiter‘“. Im Panel gibt es genau **einen** gefüllten Knopf mit ▶, der sanft pulsiert. Darüber steht „Lies in Ruhe. Dann klick unten auf ‚Weiter‘“.
+- *Knopf klicken:* Die Übungsfläche ist abgedunkelt und sagt „Klick erst rechts auf ‚Los geht’s‘“. Im Panel gibt es genau **einen** gefüllten Knopf mit ▶, der sanft pulsiert. Darüber steht „Lies in Ruhe. Dann klick unten auf ‚Los geht’s‘“.
 - *Selbst handeln:* Kein pulsierender Knopf. Stattdessen steht im Panel groß „Du bist dran!“ mit „Links, mit der Maus 🖱️“ (oder Tastatur ⌨️), und die Übungsfläche bekommt einen gelben Rahmen. Hilfe-Knöpfe sind dann bewusst unauffällig (hell, nicht gefüllt).
 - *Erst zuhören:* Solange Ilona oder Klaus sprechen, bleibt die Übungsfläche gesperrt (auch für die Tastatur), im Panel steht „Hör erst zu. Gleich bist du dran.“ Erst danach erscheint „Du bist dran!“. Ist das Vorlesen aus oder gibt es keine deutsche Stimme, wird nicht gesperrt.
-- *Zuhören (ohne Klicken):* „Hör zu. Es geht von allein weiter.“
+- *Zuhören (ohne Klicken):* „Hör zu. Es geht von allein weiter.“ So laufen **alle Gespräche**: nach dem Vorlesen, ohne Vorlesen nach der Lesezeit (90 ms pro Zeichen plus 2 s). Einen „Weiter“-Knopf gibt es dort nicht, er hat verwirrt. Klicken muss man nur „Los geht’s“ vor der Geschichte und vor der Übung sowie am Ende „Weiter zur nächsten Aufgabe“ oder „Pause“.
 
 **Hilfe-Stufen** (man fordert sie selbst an, „Ich brauche einen Tipp“-Knopf):
 1. Sanfter Hinweis in Worten

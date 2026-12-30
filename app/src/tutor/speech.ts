@@ -249,9 +249,9 @@ function sprichJetzt(text: string, figur: Figur, onEnde: ((echt: boolean) => voi
 }
 
 /**
- * Für Menschen, die noch nicht klicken können: Text (ggf. vorlesen) und danach nach `nachMs`
+ * Gespräche laufen von allein weiter: Text (ggf. vorlesen) und danach nach `nachMs`
  * automatisch `fertig` aufrufen. Wird wirklich gesprochen, geht es nach dem Satzende weiter;
- * sonst nach der Lesezeit (Textlänge×60 ms + 2 s). Liefert eine Funktion zum Abbrechen.
+ * sonst nach der Lesezeit (Textlänge×90 ms + 2 s). Liefert eine Funktion zum Abbrechen.
  */
 export function sprichUndWarte(text: string, figur: Figur, vorlesen: boolean, fertig: () => void, nachMs = 1500): () => void {
   let timer = 0;
@@ -264,7 +264,7 @@ export function sprichUndWarte(text: string, figur: Figur, vorlesen: boolean, fe
     clearTimeout(netz);
     timer = window.setTimeout(fertig, ms);
   };
-  const lesezeit = text.length * 60 + 2000;
+  const lesezeit = text.length * 90 + 2000;
   const start = Date.now();
   let netz = 0;
   if (vorlesen && (istSprachausgabeMoeglich() || findeAufnahmen([text], figur))) {
