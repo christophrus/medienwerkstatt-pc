@@ -7,7 +7,9 @@ export function Warten({ children }: { children: ReactNode }) {
   useEffect(() => {
     let max = 0;
     const zeige = () => {
-      max = Math.max(max, Math.min(1, sprechStand()));
+      const jetzt = Math.min(1, sprechStand());
+      // Nie rückwärts, außer es beginnt von vorn („Noch mal vorlesen“)
+      max = jetzt < 0.1 && max > 0.2 ? jetzt : Math.max(max, jetzt);
       if (balken.current) balken.current.style.width = `${max * 100}%`;
     };
     // Nicht sofort: Beim Einblenden gilt noch der Stand des vorigen Textes.

@@ -416,7 +416,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   } else if (modus === 'knopf') {
     dranZeile = (
       <div className="pw-dran pw-dran-knopf" role="status">
-        {<>Lies in Ruhe. Dann klick unten auf <b>„Los geht’s“</b>.</>}
+        {spricht ? 'Hör erst zu. Dann klick' : vorlesen ? 'Klick jetzt' : 'Lies in Ruhe. Dann klick'} unten auf <b>„Los geht’s“</b>.
         <span aria-hidden="true" className="pw-dran-pfeil">▼</span>
       </div>
     );
@@ -433,7 +433,10 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
   }
   const wartet = gesperrt && (modus === 'hoeren' || modus === 'gleich');
   let sperrText: ReactNode = null;
-  if (gesperrt && modus === 'knopf') sperrText = <>Hier geht es gleich weiter.<br />Klick erst rechts auf „Los geht’s“. ▶</>;
+  const sprichtVorKnopf = spricht && (modus === 'knopf' || modus === 'wahl');
+  if (gesperrt && sprichtVorKnopf) {
+    sperrText = <><b>{FIGUR_NAME[figur]} spricht.</b><br />{modus === 'knopf' ? 'Danach klick auf „Los geht’s“. ▶' : 'Danach geht es rechts weiter. ▶'}</>;
+  } else if (gesperrt && modus === 'knopf') sperrText = <>Hier geht es gleich weiter.<br />Klick erst rechts auf „Los geht’s“. ▶</>;
   else if (gesperrt && (modus === 'hoeren' || modus === 'gleich')) {
     sperrText = vorlesen
       ? <><b>{FIGUR_NAME[abwegText ? 'ilona' : figur]} spricht.</b><br />{modus === 'gleich' ? 'Gleich bist du dran.' : 'Gleich geht es weiter.'}</>
@@ -491,7 +494,7 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
         {gesperrt && (
           // Nach der Übung bleibt das Ergebnis farbig, damit man sich daran freuen kann.
           <div className={`pw-lock${s.phase !== 'erfolg' ? ' pw-lock-grau' : ''}${wartet ? ' pw-lock-wartet' : ''}`} onMouseDown={fokusLassen}>
-            {sperrText && (wartet
+            {sperrText && (wartet || sprichtVorKnopf
               ? <Warten key={`${key}|${abwegText}`}>{sperrText}</Warten>
               : <div className="pw-lock-text">{sperrText}</div>)}
           </div>
