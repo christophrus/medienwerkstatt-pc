@@ -316,3 +316,21 @@
   line-height: 1.45;
 }
 .pw-abweg b { display: block; font-size: 1.2rem; margin-bottom: 4px; }
+
+/* Gesperrt: Die Farben gehen weg und der Zeiger wartet. Frei: Farben zurück und kurz „Jetzt du!“ */
+.pw-lock-grau { backdrop-filter: grayscale(1); background: rgba(236, 234, 230, .5); animation: pw-ergrauen .35s ease-out; }
+@keyframes pw-ergrauen { from { opacity: 0; } }
+.pw-lock-wartet { cursor: wait; }
+.pw-warten { min-width: 340px; font-size: 26px; }
+.pw-balken { height: 14px; margin-top: 14px; border-radius: 7px; background: var(--pw-line); overflow: hidden; }
+.pw-balken > div { width: 0; height: 100%; border-radius: 7px; background: #3f7f86; transition: width .2s linear; }
+.pw-jetzt {
+  position: absolute; z-index: 100001; top: 24px; left: 50%; pointer-events: none; padding: 16px 44px; border-radius: 18px;
+  border: 4px solid #e4ae3a; background: #fff3cf; color: #6d4a07; font-size: 40px; font-weight: 700; white-space: nowrap;
+  transform: translateX(-50%); animation: pw-jetzt 1.9s ease-out both;
+}
+@keyframes pw-jetzt {
+  0% { opacity: 0; transform: translateX(-50%) scale(.8); }
+  15%, 75% { opacity: 1; transform: translateX(-50%) scale(1); }
+  100% { opacity: 0; transform: translateX(-50%) scale(1); }
+}

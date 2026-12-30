@@ -97,7 +97,9 @@ export function Zeigen(_: BuehnenProps) {
 
   function gezeigt(id: string) {
     // Andere Bilder bleiben still: Es gibt nur für das gesuchte Bild Wackeln und Stern.
-    if (!gesucht().includes(id) || gesehen.current.has(id)) return;
+    // Schon gefunden, z. B. in der „Gut gemacht!“-Pause: noch einmal melden, sonst käme die Anleitung nicht weiter.
+    if (gesehen.current.has(id)) { emit({ type: 'gezeigt', name: id }); return; }
+    if (!gesucht().includes(id)) return;
     setWackel(id);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setWackel(null), 1100);

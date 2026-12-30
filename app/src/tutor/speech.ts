@@ -71,6 +71,10 @@ export function beiSprechwechsel(f: () => void): () => void {
   return () => { hoerer.delete(f); };
 }
 
+/** Wie weit der aktuelle Text ist (0 bis 1), für den Balken auf der gesperrten Übungsfläche. */
+let stand: () => number = () => 0;
+export const sprechStand = () => stand();
+
 /** Direkt nach cancel() verschluckt Chrome manchmal den nächsten Satz. Darum merken, wann zuletzt abgebrochen wurde. */
 let letzterAbbruch = -Infinity;
 /** Die Aufnahme, die gerade läuft */
@@ -130,6 +134,7 @@ export function sprich(eingabe: string | string[], figur: Figur, onEnde?: (echt:
   const quellen = findeAufnahmen(teile, figur);
   if ((!quellen && !istSprachausgabeMoeglich()) || !text) return;
   abbrechen();
+  stand = () => 0;
   setzeSpricht(true);
   if (quellen) {
     spieleAb(quellen, text, onEnde, mein, () => {
@@ -164,6 +169,7 @@ function spieleAb(quellen: string[], text: string, onEnde: ((echt: boolean) => v
   const teil = (i: number) => {
     const a = new Audio(quellen[i]);
     ton = a;
+    stand = () => (i + (a.duration > 0 ? a.currentTime / a.duration : 0)) / quellen.length;
     a.onplaying = () => { gestartet = true; protokoll(`Aufnahme ${i + 1} von ${quellen.length}`, kurz); };
     a.onended = () => { if (i + 1 < quellen.length) teil(i + 1); else schluss('fertig'); };
     a.onerror = () => schluss('Fehler');
@@ -199,9 +205,15 @@ function sprichJetzt(text: string, figur: Figur, onEnde: ((echt: boolean) => voi
     if (voice) u.voice = voice;
     u.rate = 0.9;
     u.pitch = pitch;
+    // Manche Stimmen melden jedes Wort, sonst wird die Dauer geschätzt.
+    let beginn = 0;
+    let zeichen = -1;
+    u.onboundary = (e) => { zeichen = e.charIndex; };
+    stand = () => (!beginn ? 0 : zeichen >= 0 ? zeichen / text.length : Math.min(0.95, (Date.now() - beginn) / (text.length * 75)));
     u.onstart = () => {
       if (aktuell !== u) return;
       gestartet = true;
+      beginn = Date.now();
       protokoll(`Start nach ${Date.now() - t0} ms`, kurz);
     };
     u.onend = () => { if (aktuell === u) fertig('Meldung'); };
@@ -260,6 +272,7 @@ export function sprichUndWarte(text: string, figur: Figur, vorlesen: boolean, fe
   const nach = (ms: number) => {
     if (erledigt) return;
     erledigt = true;
+    stand = () => 1;
     clearTimeout(timer);
     clearTimeout(netz);
     timer = window.setTimeout(fertig, ms);
@@ -276,6 +289,7 @@ export function sprichUndWarte(text: string, figur: Figur, vorlesen: boolean, fe
       else timer = window.setTimeout(() => nach(0), Math.max(0, lesezeit - (Date.now() - start)));
     });
   } else {
+    stand = () => (Date.now() - start) / lesezeit;
     timer = window.setTimeout(fertig, lesezeit);
   }
   return () => { abgebrochen = true; erledigt = true; clearTimeout(timer); clearTimeout(netz); };

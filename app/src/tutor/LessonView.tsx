@@ -11,7 +11,9 @@ import { lektion as findeLektion } from '../core/lessons';
 import { Lektion, Schritt, Sprecher, TutorEvent } from '../core/types';
 import { Profil, markiereErledigt, merkeLetzte } from '../profile/profileStore';
 import { VollbildKnopf, useVollbildFrage } from '../profile/Vollbild';
-import { Fernseher } from './Figur';
+import { Fernseher, FIGUR_NAME } from './Figur';
+import { Warten } from './Warten';
+import { zeigerNachholen } from './zeiger';
 import { Abweg, brauchtEditor, editorAbweg, umbenennAbweg } from './abweg';
 import { fehltAbweg, minimiertAbweg } from './fehlt';
 import { Hinweis } from './Hinweis';
@@ -372,6 +374,22 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
     else if (onWeiter) modus = autoWeiter ? 'hoeren' : 'knopf';
     else if (s.phase === 'erfolg' && letzterPosten) modus = kette && naechsteId ? 'hoeren' : 'wahl';
   }
+  // ---------- Freigabe ----------
+  const bereit = modus === 'dran';
+  const deskRef = useRef<HTMLDivElement>(null);
+  const warGesperrt = useRef(false);
+  if (gesperrt) warGesperrt.current = true;
+  const [jetztDu, setJetztDu] = useState(false);
+  useEffect(() => {
+    if (!bereit) { setJetztDu(false); return undefined; }
+    // Kurz warten: Am Anfang eines Schritts beginnt das Vorlesen erst einen Augenblick später und sperrt dann wieder.
+    const t0 = window.setTimeout(() => { if (warGesperrt.current) setJetztDu(true); warGesperrt.current = false; }, 80);
+    // Liegt die Maus schon auf dem Richtigen, zählt das nach einem kurzen Moment.
+    const t1 = window.setTimeout(() => zeigerNachholen(deskRef.current), 600);
+    const t2 = window.setTimeout(() => setJetztDu(false), 1900);
+    return () => { clearTimeout(t0); clearTimeout(t1); clearTimeout(t2); };
+  }, [bereit, s.schritt]);
+
   const buehneMitTastatur = lektion.buehne?.typ === 'spiel' && TASTATUR_SPIELE.includes(lektion.buehne.spiel);
   const geraet = buehneMitTastatur || namensfeldOffen ? 'tastatur' : 'maus';
   let dranZeile: ReactNode = null;
@@ -405,9 +423,14 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
       </div>
     );
   }
+  const wartet = gesperrt && (modus === 'hoeren' || modus === 'gleich');
   let sperrText: ReactNode = null;
   if (gesperrt && modus === 'knopf') sperrText = <>Hier geht es gleich weiter.<br />Klick erst rechts auf „Los geht’s“. ▶</>;
-  else if (gesperrt && (modus === 'hoeren' || modus === 'gleich')) sperrText = vorlesen ? 'Hör erst zu …' : 'Lies erst in Ruhe …';
+  else if (gesperrt && (modus === 'hoeren' || modus === 'gleich')) {
+    sperrText = vorlesen
+      ? <><b>{FIGUR_NAME[abwegText ? 'ilona' : figur]} spricht.</b><br />{modus === 'gleich' ? 'Gleich bist du dran.' : 'Gleich geht es weiter.'}</>
+      : <><b>Lies in Ruhe.</b><br />Gleich geht es weiter.</>;
+  }
   else if (gesperrt && modus === 'wahl') sperrText = <>Rechts kannst du wählen, wie es weitergeht. ▶</>;
 
   let fortschritt: ReactNode;
@@ -455,13 +478,17 @@ export default function LessonView({ profil, lektion: roh, onUebersicht, onLekti
 
   return (
     <div className="pw-lektion">
-      <div className={`pw-desk${modus === 'dran' ? ' pw-desk-dran' : ''}`}>
+      <div ref={deskRef} className={`pw-desk${modus === 'dran' ? ' pw-desk-dran' : ''}`}>
         {flaeche}
         {gesperrt && (
-          <div className="pw-lock" onMouseDown={fokusLassen}>
-            {sperrText && <div className="pw-lock-text">{sperrText}</div>}
+          // Nach der Übung bleibt das Ergebnis farbig, damit man sich daran freuen kann.
+          <div className={`pw-lock${s.phase !== 'erfolg' ? ' pw-lock-grau' : ''}${wartet ? ' pw-lock-wartet' : ''}`} onMouseDown={fokusLassen}>
+            {sperrText && (wartet
+              ? <Warten key={`${key}|${abwegText}`}>{sperrText}</Warten>
+              : <div className="pw-lock-text">{sperrText}</div>)}
           </div>
         )}
+        {jetztDu && <div className="pw-jetzt" aria-hidden="true">Jetzt du!</div>}
       </div>
 
       <aside className="pw-panel" onMouseDown={fokusLassen} onClick={() => { if (s.phase === 'schritt') resetIdle(); }}>
